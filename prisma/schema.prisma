@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  MAHASISWA
+  ADMIN
+}
+
+enum DictionaryType {
+  KBBI_BAKU
+  TIDAK_BAKU
+  ISTILAH_ASING
+}
+
+enum JobStatus {
+  UPLOADED
+  ANALYZED
+  REVIEWED
+  GENERATED
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  nimOrNip     String        @unique
+  email        String        @unique
+  passwordHash String
+  role         UserRole      @default(MAHASISWA)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  jobs         DocumentJob[]
+  templates    MasterTemplate[]
+}
+
+model MasterTemplate {
+  id          String        @id @default(cuid())
+  name        String
+  fileName    String
+  filePath    String
+  description String?
+  isActive    Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  uploadedBy  User?         @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  uploadedById String?
+  jobs        DocumentJob[]
+}
+
+model DictionaryWord {
+  id          String         @id @default(cuid())
+  word        String
+  replacement String?
+  type        DictionaryType
+  source      String         @default("SYSTEM")
+  createdAt   DateTime       @default(now())
+
+  @@unique([word, type])
+  @@index([type])
+}
+
+model DocumentJob {
+  id                  String          @id @default(cuid())
+  userId              String
+  user                User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  templateId          String?
+  template            MasterTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  originalFileName    String
+  originalFilePath    String
+  generatedFileName   String?
+  generatedFilePath   String?
+  status              JobStatus       @default(UPLOADED)
+  initialAuditJson    String?
+  academicAuditJson   String?
+  metadataJson        String?
+  structureBlocksJson String?
+  correctionsJson     String?
+  layoutCheckJson     String?
+  initialCompliance   Float?
+  finalCompliance     Float?
+  blockCount          Int             @default(0)
+  correctionCount     Int             @default(0)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+}
+
+model TrainingFeedback {
+  id             String   @id @default(cuid())
+  text           String
+  predictedLabel String
+  correctedLabel String
+  isBold         Boolean  @default(false)
+  isCenter       Boolean  @default(false)
+  sourceJobId    String?
+  usedInTraining Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  @@index([usedInTraining])
+}
+
+model ModelTrainingRun {
+  id                 String   @id @default(cuid())
+  feedbackUsedCount  Int
+  totalDatasetRows   Int
+  accuracyBefore     Float?
+  accuracyAfter      Float
+  precisionAfter     Float
+  recallAfter        Float
+  f1After            Float
+  spellAccuracyAfter Float
+  trainSeconds       Float
+  createdAt          DateTime @default(now())
+}

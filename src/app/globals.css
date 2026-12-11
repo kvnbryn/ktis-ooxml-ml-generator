@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #f6f5f1;
+    color: #17191c;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: #1a3a5c;
+    color: #ffffff;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle archival dot-grid texture for empty manuscript canvas */
+.archival-grid {
+  background-image: radial-gradient(#d8d5cb 1px, transparent 1px);
+  background-size: 20px 20px;
+}

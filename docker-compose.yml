@@ -1,0 +1,27 @@
+services:
+  ktis-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ktis-ooxml-ml-generator
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      DATABASE_URL: "file:/app/prisma/dev.db"
+      ML_SERVICE_URL: "http://127.0.0.1:8001"
+      AUTH_SECRET: "${AUTH_SECRET:-ktis-unsrat-production-secret-2026}"
+    volumes:
+      - ktis_prisma_data:/app/prisma
+      - ktis_storage_data:/app/storage
+      - ktis_ml_data:/app/ml-service/data
+      - ktis_ml_models:/app/ml-service/models
+      - ktis_ml_artifacts:/app/ml-service/artifacts
+
+volumes:
+  ktis_prisma_data:
+  ktis_storage_data:
+  ktis_ml_data:
+  ktis_ml_models:
+  ktis_ml_artifacts:

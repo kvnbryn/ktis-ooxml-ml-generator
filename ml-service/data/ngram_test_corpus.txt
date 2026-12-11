@@ -1,0 +1,133 @@
+Dalam konteks game ini, karakter utama dirancang untuk merepresentasikan
+3. Penambahan Skenario: Menambahkan lebih banyak skenario dan karakter
+3. Adegan breakdown di perpustakaan ketika burnout counter mencapai 2 atau
+Media edukasi yang tersedia saat ini umumnya berupa artikel, seminar, atau
+mental mahasiswa. Jika tidak diintervensi, kondisi ini berpotensi berkembang menjadi
+Setelah QTE selesai, muncul notifikasi visual besar selama 2,5 detik:
+Kuesioner evaluasi digunakan untuk mengukur pengalaman, pemahaman, dan
+awal hingga ketiga ending. Setiap percabangan dilengkapi dengan perubahan
+True Ending tidak lagi dikunci oleh angka Skill Asertif. Hal ini mencerminkan
+mengurangi perilaku people pleasing. Perbedaannya, penelitian Kusuma
+Setelah pemain memilih suatu opsi, sistem menampilkan pop-up konfirmasi
+kebutuhan validasi dari orang lain (masing-masing 3,96). Pola ini konsisten dengan
+peningkatan pemahaman kognitif melalui pre-test dan post-test pilihan ganda.
+mahasiswa. Keterkaitannya adalah pencarian strategi intervensi untuk
+Damerau-Levenshtein Distance dan Model N-Gram
+dirinya sendiri (Rosenberg, 1965; Coopersmith, 1967). Perilaku people pleasing
+menggunakan skala Likert 1–5 (STS = Sangat Tidak Setuju, SS = Sangat
+yang mempertanyakan kembali keputusan tersebut dengan kalimat yang
+6. Validasi ahli menyatakan game layak digunakan sebagai media edukasi
+yang memvalidasi urgensi permasalahan. Perbedaannya, penelitian Tanghana
+2. Manfaat Praktis bagi Mahasiswa: Mempercepat proses penataan tata letak laporan tugas akhir agar sesuai standar KTIS serta meminimalkan kesalahan ejaan sebelum diserahkan kepada dosen pembimbing.
+berkata "tidak" secara tegas namun tetap hormat. Skill ini meningkat melalui
+Skill Asertif merupakan akumulasi pembelajaran karakter sepanjang
+bagi pemain. Hasilnya menunjukkan bahwa friction yang ditempatkan pada
+Berdasarkan kerangka metode MDLC, tahap pengujian ini dibagi menjadi dua bagian
+“Tolak Posisi” di babak final, tanpa syarat skor Skill Asertif minimum. Sebaliknya,
+(maksimal 2 kali), dan afirmasi diri untuk melatih kemampuan menolak dan
+(2025), semakin tinggi kecenderungan seseorang untuk menyenangkan orang lain
+variabel, branching, Resisted UI, achievement, QTE, Jurnal Buku) ditulis
+sangat sering merasa tertekan oleh ekspektasi orang lain. Ini adalah bukti kuat bahwa
+menghadapi dilema yang sama seperti yang dialami oleh people pleaser di dunia nyata.
+dengan layanan konseling profesional jika mereka menyadari memiliki
+Kebaruan (Novelty) 0,81 1,11 Above Average Tabel 4-10 menunjukkan skor rata-rata dan simpangan baku keenam dimensi
+Interface. Setelah pemain memilih opsi “Terima Tugas Kevin” pada menu pertama
+mental yang dirasakan seorang people pleaser saat mencoba berkata "tidak" (Sutopo
+Hedonis (1,29) menunjukkan keseimbangan yang baik. Game "Iya." berhasil
+akhirnya sendiri. Kehilangan waktu istirahat berdampak signifikan terhadap energi.
+Tabel 3.2. Spesifikasi perangkat lunak dan pustaka pengembangan sistem
+karakter yang ditampilkan karena Irham sudah tidak sadarkan diri. Pesan
+dimensi urgensi yang memperkuat imersi, sekaligus mengedukasi pemain tentang
+2. Mekanik Resisted User Interface berhasil diimplementasikan melalui sistem
+Self-esteem adalah evaluasi subjektif individu terhadap nilai atau keberhargaan
+konsekuensi dari setiap keputusan, dan edukasi terintegrasi melalui Jurnal Refleksi
+sedangkan penelitian ini menyasar mahasiswa dengan fokus kesehatan mental.
+Dalam penelitian ini, UEQ digunakan untuk mengevaluasi pengalaman
+(Windows), durasi 5-10 menit per playthrough, dan 3 multiple endings.
+refleksi diri karena pemain ditempatkan pada posisi karakter utama dan harus
+Metodologi Multimedia Development Life Cycle (MDLC) yang dikemukakan
+bahwa terlalu banyak menerima permintaan akan membawa konsekuensi emosional
+merasa “kosong” atau kehilangan motivasi setelah terlalu banyak membantu orang
+dengan peningkatan yang signifikan secara statistik (p<0,001), effect size yang sangat
+"besar" (d≥0,8) menurut konvensi Cohen (1988), mengindikasikan dampak yang
+Tabel 4.3. Hasil validasi kesesuaian parameter tata letak KTIS
+seluruh responden (100%) mencapai kategori N-Gain Tinggi, mengonfirmasi
+Metode Koreksi Ejaan dan Standardisasi Kata
+sehingga pesan yang disampaikan lebih mudah dipahami dan diingat oleh pemain.
+yang ditambahkan berhasil menyimulasikan keraguan psikologis tanpa merusak
+dengan penelitian ini adalah penggunaan subjek mahasiswa dan data statistik
+selesai. Pesan disesuaikan dengan ending yang dicapai, memberikan pemahaman
+2. Naskah masukan memiliki pemisahan antarparagraf yang logis sehingga sistem dapat mengklasifikasikan peran blok teks tanpa menyusun ulang kalimat yang teracak secara semantik.
+Perangkat keras yang digunakan dalam pengembangan dan pelatihan model lokal ditunjukkan pada Tabel 3.1, sedangkan perangkat lunak serta pustaka pendukung yang digunakan tercantum pada Tabel 3.2. Bahan penelitian meliputi master template resmi KTIS Fakultas Teknik Universitas Sam Ratulangi (KTIS_MSW_A4.docx), sampel dokumen tugas akhir mahasiswa sebagai korpus dan dataset pelatihan klasifikasi struktur, serta daftar kata baku dan tidak baku KBBI.
+b. Jumlah Responden Pra-Survey: Hanya 24 mahasiswa, sehingga belum
+3. Mengevaluasi kelayakan game sebagai media edukasi melalui pengujian
+3. PENCAPAIAN – Membuka daftar achievement yang telah dan belum diraih.
+mengukur sejauh mana mekanik Resisted User Interface dan narasi people pleasing
+Ini menyimulasikan bagaimana people pleaser sering kali "dimanfaatkan" lebih
+Adegan perpustakaan tidak muncul dari pilihan langsung, melainkan sebagai
+Karakteristik-karakteristik inilah yang menjadikan visual novel sebagai media yang
+muncul di tengah layar selama 2,5 detik (pause 2.5) sebelum menghilang dengan
+di mana ft,d merupakan frekuensi kemunculan kata t pada blok d, N adalah jumlah total blok dalam dataset, dan dft adalah jumlah blok yang mengandung kata t. Vektor TF-IDF tersebut digabungkan dengan fitur XML paragraf (jumlah kata, rasio huruf kapital, status cetak tebal, dan perataan tengah) membentuk vektor fitur gabungan x. Selanjutnya, algoritma Support Vector Machine (SVM) menentukan kelas struktur blok (Judul Bab, Sub-bab, Sub-sub-bab, Paragraf Isi, Caption, atau Daftar Pustaka) berdasarkan nilai fungsi keputusan hyperplane maksimum sesuai Persamaan (3.2) (Hidayat dkk., 2024; Nabil dkk., 2026):
+Ren'Py. Semua aset diintegrasikan dan seluruh mekanisme game (sistem
+ditandai dengan perasaan ambivalensi emosional atau merasa lega setelah menolong,
+up konfirmasi. Pop-up ini menampilkan kalimat yang menimbulkan keraguan
+burnout yang lebih parah dan berdampak pada penurunan performa akademik.
+UEQ. Dimensi Daya Tarik memperoleh skor tertinggi (M=1,98; SD=0,63), diikuti
+Agar penelitian tetap terarah, ruang lingkup permasalahan dibatasi pada hal-hal berikut:
+Uji normalitas Shapiro-Wilk terhadap selisih skor (post-pre) menunjukkan data
+2. Efek visual progresif (overlay merah, teks intrusive, getaran layar) yang
+yang berbeda terhadap empat variabel psikologis utama. Besaran perubahan nilai ini
+Dimensi Perspicuity, Efficiency, dan Dependability tergolong sebagai
+hanya menuntut kemudahan penggunaan (pragmatic quality), tetapi juga bertumpu
+Pengujian kuantitatif terhadap model klasifikasi struktur dokumen (TF-IDF + SVM) dan modul koreksi ejaan (Damerau-Levenshtein + N-Gram) dievaluasi menggunakan metrik Accuracy, Precision, Recall, dan F1-Score. Ringkasan hasil pengukuran kinerja kedua modul ditampilkan pada Tabel 4.2.
+Tahap ini melakukan pengujian fungsionalitas dan efektivitas game. Pengujian
+Potongan Kode Program 4.2. Fungsi penambahan node run dengan atribut cetak miring OOXML
+pengukuran ulang beberapa minggu setelah bermain (delayed post-test), untuk
+UEQ terdiri dari 26 item pernyataan berpasangan (semantic differential) yang
+rasa tegang serta keterlibatan emosional (imersi) yang kuat bagi pemain. Pemain
+Penelitian ini berfokus pada pentingnya batasan diri (self-boundaries) dalam
+novel berfokus pada penyampaian cerita melalui teks, gambar, dan musik, dengan
+Uji lanjutan dengan kelompok kontrol dan delayed post-test diperlukan untuk
+Sejauh mana pengguna dapat menyelesaikan tugas atau berinteraksi dengan
+kesehatan mental dengan beberapa catatan perbaikan yang telah diterapkan.
+Latihan Asertif di dalam jurnal memberikan simulasi praktis menolak permintaan
+juga menegaskan bahwa visual novel efektif sebagai media pembelajaran karena
+mental — tidak hanya pada skor total, tetapi konsisten di seluruh topik yang diujikan.
+dibandingkan dengan benchmark dataset UEQ, kedua dimensi ini masuk ke dalam
+Kata Kunci: Karya Tulis Ilmiah, Koreksi Ejaan, Machine Learning, OOXML
+menggunakan Wilcoxon Signed-Rank Test (non-parametrik) sebagai uji utama,
+asertif berada di antara perilaku pasif (tidak mampu mengatakan tidak) dan agresif
+bantuan desain presentasi. Jika menerima, ia begadang hingga dini hari. Jika
+diagram yang ditampilkan berfokus pada tiga isu sentral: dampak mental akibat terlalu
+momen-momen kritis justru meningkatkan keterlibatan emosional dan reflektif
+mengonfirmasi bahwa people pleasing bukan sekadar kebiasaan sosial, melainkan
+2. Pengujian dengan Kelompok Kontrol dan Delayed Post-Test: Penelitian ini
+Kusuma dkk. (2025) tentang pentingnya pendekatan kognitif dalam mengatasi people
+Terjadi jika pemain menerima posisi Ketua Pelaksana Dies Natalis, terlepas
+tertinggi ada pada kesulitan berkata "TIDAK" meski sedang sibuk (4,22), diikuti oleh
+sebesar 13,4% terhadap penurunan self-esteem. Keterkaitannya adalah
+mendeteksi dan memperbaiki error sintaks, kesalahan alur branching, serta
+Tabel 3.2. Spesifikasi perangkat lunak dan pustaka pengembangan sistem 9
+Menerima bantuan tambahan Kevin +15 Tekanan Mental, -15 Energi, +1
+Menerima meningkatkan stres dan mengurangi energi, menolak meningkatkan
+konflik atau mendapatkan validasi sosial. Pada level yang lebih dalam, people pleasing
+interaksi game dapat menciptakan pengalaman emosional yang lebih dalam
+Layanan pemrosesan cerdas lokal dijalankan pada lingkungan Python menggunakan pustaka scikit-learn tanpa mengirimkan data naskah ke API eksternal. Modul klasifikasi struktur memproses gabungan vektor TF-IDF dan ciri XML menjadi prediksi kelas bagian KTIS, sedangkan modul koreksi ejaan memadukan kamus KBBI, perhitungan jarak sunting Damerau-Levenshtein, serta probabilitas Bigram N-Gram untuk menghasilkan daftar saran perbaikan kata yang ditampilkan pada antarmuka review.
+Tabel 4.2. Hasil evaluasi kinerja model Machine Learning dan NLP 16
+Gambar 3.1. Diagram alur metode Prototipe pada pengembangan sistem 10
+mengenali risiko kelelahan mental. Angka ini menjadi landasan kuat bagi
+menolak, ia mendapat achievement “Berani Berkata Tidak” dan merasa lega.
+Aplikasi web dirancang dengan pemisahan hak akses antara pengguna Mahasiswa dan Admin. Pengguna Mahasiswa dapat masuk ke sistem untuk mengunggah berkas .docx mentah, meninjau hasil klasifikasi struktur dan saran koreksi ejaan secara interaktif, serta mengunduh dokumen hasil pemformatan. Sementara itu, pengguna Admin mengelola master template KTIS resmi dan kamus kata baku. Tampilan antarmuka utama sistem ditunjukkan pada Gambar 4.1.
+detik selama klik_napas masih di bawah 8 dan waktu belum habis. Jika pemain
+menunjukkan game "Iya." berhasil menyeimbangkan aspek kegunaan dan aspek
+efektif sebagai media edukasi kesehatan mental dan merupakan alternatif efektif
+Integrasi antara ekstraksi struktur OOXML langsung, pemrosesan Machine Learning lokal, dan antarmuka review interaktif (human-in-the-loop) memberikan kendali penuh terhadap konsistensi tata letak dokumen tanpa bergantung pada layanan API kecerdasan buatan pihak ketiga. Dengan memisahkan peran antara ekstraksi isi naskah mentah dan penyuntikan ke dalam master template KTIS, pengaturan halaman bawaan seperti section break, gaya Heading, dan penomoran halaman tetap terjaga secara presisi.
+terhadap aspek orisinalitas game dibanding visual novel lain yang sudah dikenal
+yang berlebihan dapat menyebabkan kelelahan emosional, kehilangan jati diri, dan
+up konfirmasi sengaja dimunculkan untuk menyimulasikan dilema psikologis
+diri) merupakan kunci dalam mencegah perilaku people pleasing, karena dengan
+Assertiveness atau perilaku asertif adalah kemampuan untuk menyampaikan
+pengalaman emosional, tanpa satu sisi yang jauh mendominasi sisi lainnya.
+4.2.3 Validasi Tata Letak KTIS dan Evaluasi Pengguna 16
+Mahasiswa sebagai individu yang berada dalam fase transisi menuju
+b. Halaman kanan: Berisi Skill Asertif (level dan progres), latihan asertif

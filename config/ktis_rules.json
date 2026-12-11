@@ -1,0 +1,59 @@
+{
+  "standardName": "KTIS Fakultas Teknik Universitas Sam Ratulangi (A4)",
+  "page": {
+    "paperSize": "A4",
+    "widthTwips": 12191,
+    "heightTwips": 16840,
+    "marginsTwips": {
+      "left": 2268,
+      "top": 1701,
+      "right": 1701,
+      "bottom": 1701
+    },
+    "marginsCm": {
+      "left": 4.0,
+      "top": 3.0,
+      "right": 3.0,
+      "bottom": 3.0
+    },
+    "frontmatterNumberFormat": "lowerRoman",
+    "frontmatterStart": 5,
+    "contentNumberFormat": "decimal",
+    "contentStart": 1
+  },
+  "typography": {
+    "fontFamily": "Times New Roman",
+    "bodyFontSizePt": 12,
+    "lineSpacing": 1.5,
+    "firstLineIndentCm": 1.2,
+    "italicForeignTerms": true
+  },
+  "classStyleMapping": {
+    "Judul Bab": {
+      "styleId": "Heading1",
+      "description": "Style Heading1 (Isi: 1. Judul Bab), halaman baru, penomoran bab otomatis"
+    },
+    "Sub-bab": {
+      "styleId": "Heading2",
+      "description": "Style Heading2 (1.1), rata kiri-kanan, keep with next"
+    },
+    "Sub-sub-bab": {
+      "styleId": "Heading3",
+      "description": "Style Heading3 (1.1.1), rata kiri-kanan, keep with next"
+    },
+    "Paragraf Isi": {
+      "styleId": "TextContent",
+      "description": "Style TextContent, Times New Roman 12 pt, spasi 1,5, indentasi baris pertama 1,2 cm"
+    },
+    "Caption": {
+      "tableStyleId": "TableCaption",
+      "figureStyleId": "FigureCaption",
+      "description": "Peletakan terpusat dengan style FigureCaption di bawah gambar dan TableCaption di atas tabel"
+    },
+    "Daftar Pustaka": {
+      "headingStyleId": "Heading1BackmatterTOC",
+      "hangingIndentTwips": 480,
+      "description": "Daftar pustaka dengan indentasi gantung APA"
+    }
+  }
+}

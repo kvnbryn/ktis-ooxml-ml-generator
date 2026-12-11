@@ -1,0 +1,1423 @@
+text,label,is_bold,is_center,source,is_perturbed
+Bab I Pendahuluan,Judul Bab,1,1,laporan_ktis,0
+Latar Belakang,Sub-bab,1,0,laporan_ktis,0
+"Penyusunan karya tulis ilmiah mahasiswa di lingkungan perguruan tinggi menuntut kepatuhan ketat terhadap pedoman tata tulis resmi yang telah ditetapkan oleh fakultas maupun program studi. Pedoman Karya Tulis Ilmiah dan Skripsi (KTIS) mengatur secara rinci aspek tata letak dokumen, seperti ukuran kertas A4, batas tepi (margin) halaman, jenis dan ukuran huruf, jarak spasi baris, pemisahan penomoran halaman angka Romawi dan angka Arab melalui section break, penulisan caption tabel maupun gambar, hingga kewajiban mencetak miring (italic) setiap istilah asing. Dalam praktiknya, banyak mahasiswa mengalami kendala teknis ketika menyusun dan menyesuaikan tata letak laporan secara manual pada perangkat lunak pengolah kata, terutama saat menggabungkan bagian naskah dari berbagai berkas atau menyunting dokumen berhalaman banyak.",Paragraf Isi,0,0,laporan_ktis,0
+"Selain permasalahan tata letak, kualitas kebahasaan dalam laporan ilmiah mahasiswa juga sering memuat kesalahan penulisan kata (typographical error atau typo), penggunaan kata tidak baku menurut Kamus Besar Bahasa Indonesia (KBBI), kesalahan pemisahan kata depan dengan imbuhan, serta istilah bahasa asing yang tidak dicetak miring (Fahma dkk., 2018; Wibawa dkk., 2020). Pendekatan aplikasi bantu yang mengharuskan pengguna mengisi formulir web secara manual dinilai kurang efektif apabila pengguna tetap harus menyalin paragraf dan mengunggah gambar satu per satu secara terpisah. Oleh karena itu, dibutuhkan sistem yang memungkinkan pengguna mengunggah berkas naskah mentah berformat .docx yang masih belum terstruktur untuk kemudian dianalisis dan ditata ulang secara otomatis.",Paragraf Isi,0,0,laporan_ktis,0
+"Berkas dokumen pengolah kata modern berekstensi .docx dibangun di atas standar Office Open XML (OOXML) yang menyimpan seluruh teks, metadata gaya (style), struktur halaman, dan media gambar dalam kontainer terkompresi (Ecma International, 2021). Dengan membedah struktur OOXML secara langsung tanpa bergantung pada layanan API kecerdasan buatan pihak ketiga, sistem dapat mengekstrak isi serta ciri tata letak paragraf, mengklasifikasikan peran struktural dokumen menggunakan metode Machine Learning lokal seperti Term Frequency-Inverse Document Frequency (TF-IDF) dan Support Vector Machine (SVM) (Hidayat dkk., 2024; Wahyudi dkk., 2024), serta melakukan koreksi ejaan lokal berbasis Damerau-Levenshtein Distance dan model N-Gram (Damerau, 1964; Halim dkk., 2025). Berdasarkan permasalahan tersebut, penelitian ini membangun aplikasi web generator format dokumen karya tulis ilmiah dengan koreksi ejaan berbasis Machine Learning dan manipulasi struktur OOXML.",Paragraf Isi,0,0,laporan_ktis,0
+Rumusan Masalah,Sub-bab,1,0,laporan_ktis,0
+"Berdasarkan uraian latar belakang, rumusan masalah dalam penelitian ini adalah sebagai berikut:",Paragraf Isi,0,0,laporan_ktis,0
+1. Bagaimana mengekstrak naskah mentah berformat .docx dan mengklasifikasikan struktur bagian dokumen karya tulis ilmiah menggunakan Machine Learning lokal (TF-IDF dan Support Vector Machine) tanpa API pihak ketiga?,Paragraf Isi,0,0,laporan_ktis,0
+"2. Bagaimana menerapkan mekanisme koreksi ejaan (typo), kata tidak baku sesuai KBBI, dan penandaan istilah asing secara lokal menggunakan Damerau-Levenshtein Distance dan model N-Gram?",Paragraf Isi,0,0,laporan_ktis,0
+3. Bagaimana memetakan dan menyuntikkan hasil klasifikasi struktur beserta media gambar ke dalam master template KTIS menggunakan manipulasi langsung struktur OOXML?,Paragraf Isi,0,0,laporan_ktis,0
+Batasan Masalah,Sub-bab,1,0,laporan_ktis,0
+"Agar penelitian tetap terarah, ruang lingkup permasalahan dibatasi pada hal-hal berikut:",Paragraf Isi,0,0,laporan_ktis,0
+"1. Dokumen masukan berupa berkas .docx berbahasa Indonesia dengan teks yang dapat disunting (editable text), bukan berkas hasil pindai gambar atau PDF.",Paragraf Isi,0,0,laporan_ktis,0
+2. Naskah masukan memiliki pemisahan antarparagraf yang logis sehingga sistem dapat mengklasifikasikan peran blok teks tanpa menyusun ulang kalimat yang teracak secara semantik.,Paragraf Isi,0,0,laporan_ktis,0
+"3. Koreksi teks difokuskan pada kesalahan penulisan kata (typo), real-word error berbasis konteks ilmiah, kata tidak baku KBBI, pemisahan kata depan, serta cetak miring istilah asing, dan tidak mengubah substansi atau kebenaran fakta kalimat penulis.",Paragraf Isi,0,0,laporan_ktis,0
+4. Seluruh pemrosesan Machine Learning dan pemrosesan bahasa alami dijalankan secara lokal tanpa menggunakan API kecerdasan buatan pihak ketiga.,Paragraf Isi,0,0,laporan_ktis,0
+5. Penataan tata letak mengacu pada master template standar KTIS Fakultas Teknik Universitas Sam Ratulangi yang dikelola oleh pengguna Admin.,Paragraf Isi,0,0,laporan_ktis,0
+6. Sistem dilengkapi antarmuka review interaktif (human-in-the-loop) agar pengguna dapat memverifikasi hasil klasifikasi struktur serta saran koreksi kata sebelum dokumen akhir dihasilkan.,Paragraf Isi,0,0,laporan_ktis,0
+Tujuan,Sub-bab,1,0,laporan_ktis,0
+Tujuan yang dicapai melalui tugas akhir ini adalah:,Paragraf Isi,0,0,laporan_ktis,0
+1. Merancang dan membangun aplikasi web berfitur autentikasi multiperan (Mahasiswa dan Admin) untuk mengotomatisasi pemformatan dokumen karya tulis ilmiah dari berkas .docx mentah.,Paragraf Isi,0,0,laporan_ktis,0
+2. Mengimplementasikan model Machine Learning lokal (TF-IDF dan SVM) untuk mengklasifikasikan bagian struktur dokumen serta metode Damerau-Levenshtein Distance dan N-Gram untuk koreksi ejaan bahasa Indonesia.,Paragraf Isi,0,0,laporan_ktis,0
+"3. Menerapkan mesin injeksi struktur OOXML untuk menghasilkan dokumen .docx yang mematuhi aturan tata letak, style, dan penomoran halaman standar KTIS.",Paragraf Isi,0,0,laporan_ktis,0
+Manfaat,Sub-bab,1,0,laporan_ktis,0
+Penelitian ini memberikan kontribusi teoretis maupun praktis sebagai berikut:,Paragraf Isi,0,0,laporan_ktis,0
+"1. Manfaat Teoretis: Memberikan rujukan ilmiah mengenai integrasi klasifikasi teks berbasis Machine Learning lokal, koreksi ejaan statistik N-Gram, dan manipulasi struktur Office Open XML untuk standarisasi dokumen akademik.",Paragraf Isi,0,0,laporan_ktis,0
+2. Manfaat Praktis bagi Mahasiswa: Mempercepat proses penataan tata letak laporan tugas akhir agar sesuai standar KTIS serta meminimalkan kesalahan ejaan sebelum diserahkan kepada dosen pembimbing.,Paragraf Isi,0,0,laporan_ktis,0
+3. Manfaat Praktis bagi Program Studi: Menyediakan sarana pengelolaan master template KTIS terpusat guna menjaga konsistensi format penulisan karya ilmiah mahasiswa.,Paragraf Isi,0,0,laporan_ktis,0
+Bab II Landasan Teori,Judul Bab,1,1,laporan_ktis,0
+Kajian Pustaka,Sub-bab,1,0,laporan_ktis,0
+"Pengembangan sistem pengelolaan dokumen berbasis web dan pemanfaatan standar dokumen terbuka telah banyak dikaji dalam literatur rekayasa perangkat lunak. Suca dan Corrêa da Silva (2013) merancang pendekatan ontologi untuk menjamin portabilitas serta interoperabilitas struktur dokumen digital antara standar OOXML dan ODF tanpa kehilangan elemen presentasi. Pada level aplikasi web, Triyana dan Fianty (2023) mengembangkan sistem manajemen dokumen terpusat untuk menggantikan pengarsipan manual pada institusi pendidikan, sementara Firmansyah dkk. (2024) membangun sistem manajemen surat berbasis web dengan pendekatan keamanan data. Lebih lanjut, Xu dkk. (2020) menunjukkan melalui arsitektur LayoutLM bahwa penggabungan informasi teks dengan ciri tata letak fisik dokumen meningkatkan akurasi pemahaman struktur logis halaman secara signifikan.",Paragraf Isi,0,0,laporan_ktis,0
+"Pada ranah klasifikasi teks berbahasa Indonesia, pendekatan TF-IDF dan Support Vector Machine (SVM) menunjukkan kinerja yang konsisten pada ruang fitur berdimensi tinggi. Sani dkk. (2022) membandingkan algoritma Naive Bayes Classifier dan SVM berbasis TF-IDF pada klasifikasi teks bahasa Indonesia dan menunjukkan keunggulan stabilitas SVM. Temuan serupa diperkuat oleh Wahyudi dkk. (2024) yang memanfaatkan TF-IDF dan SVM untuk klasifikasi opini, Hidayat dkk. (2024) yang mengoptimalkan model SVM multikelas pada kategorisasi dokumen teks, serta Nabil dkk. (2026) yang mengombinasikan TF-IDF (unigram dan bigram) dengan SVM linear kernel untuk klasifikasi teks berbahasa Indonesia secara efisien.",Paragraf Isi,0,0,laporan_ktis,0
+"Adapun pada bidang koreksi ejaan otomatis bahasa Indonesia, Fahma dkk. (2018) menggabungkan Levenshtein Distance untuk pembangkitan kandidat kata dengan Bigram dan cosine similarity pada dokumen skripsi mahasiswa. Santoso dkk. (2019) serta Wibawa dkk. (2020) kemudian menerapkan Damerau-Levenshtein Distance karena penambahan operasi transposisi dua karakter berdekatan dan penanganan variasi spasi terbukti lebih akurat memperbaiki kesalahan ketik manusia. Pendekatan kombinasi metode probabilistik Peter Norvig dan N-Gram turut diteliti oleh Martin dkk. (2021) serta Kusuma dan Ratnasari (2023), yang membandingkan Peter Norvig, LSTM, dan N-Gram pada korpus bahasa Indonesia. Shalihah dkk. (2023) juga membuktikan efektivitas N-Gram pada perbaikan ejaan kata kunci pencarian, sedangkan Halim dkk. (2025) membandingkan Damerau-Levenshtein Distance dan struktur data Trie untuk deteksi kesalahan ketik secara cepat. Ringkasan kelima belas penelitian terkait tersebut disajikan pada Tabel 2.1.",Paragraf Isi,0,0,laporan_ktis,0
+Tabel 2.1. Ringkasan penelitian terkait,Caption,0,1,laporan_ktis,0
+Dasar Teori,Sub-bab,1,0,laporan_ktis,0
+Karya Tulis Ilmiah dan Standar Tata Tulis (KTIS),Sub-sub-bab,1,0,laporan_ktis,0
+"Karya Tulis Ilmiah dan Skripsi (KTIS) Fakultas Teknik Universitas Sam Ratulangi menetapkan aturan format baku untuk menjamin keseragaman dokumen tugas akhir. Aturan tersebut meliputi penggunaan kertas ukuran A4, batas tepi kiri 4 cm serta batas tepi atas, kanan, dan bawah sebesar 3 cm pada bagian isi, huruf Times New Roman berukuran 12 pt dengan spasi 1,5, pencetakan miring (italic) pada kata asing, penomoran halaman Romawi kecil pada bagian awal serta angka Arab mulai dari halaman 1 pada Bab I, serta peletakan caption tabel di atas tabel dan caption gambar di bawah gambar.",Paragraf Isi,0,0,laporan_ktis,0
+Office Open XML (OOXML),Sub-sub-bab,1,0,laporan_ktis,0
+"Office Open XML (OOXML) merupakan standar terbuka internasional yang didefinisikan oleh ECMA-376 dan ISO/IEC 29500 untuk berkas dokumen perkantoran modern seperti .docx (Ecma International, 2021). Secara internal, berkas .docx berupa arsip ZIP berbasis Open Packaging Conventions (OPC) yang memuat berkas word/document.xml untuk isi paragraf dan struktur halaman, word/styles.xml untuk definisi gaya, serta direktori word/media/ untuk menyimpan aset gambar. Manipulasi langsung terhadap struktur XML tersebut memungkinkan pemindahan konten naskah ke dalam master template KTIS tanpa merusak konfigurasi halaman asli.",Paragraf Isi,0,0,laporan_ktis,0
+TF-IDF dan Klasifikasi Support Vector Machine (SVM),Sub-sub-bab,1,0,laporan_ktis,0
+"Term Frequency-Inverse Document Frequency (TF-IDF) adalah metode pembobotan teks yang mengukur tingkat kepentingan sebuah kata dalam suatu blok teks relatif terhadap keseluruhan koleksi dokumen (Wahyudi dkk., 2024). Vektor fitur TF-IDF dapat digabungkan dengan ciri struktural XML paragraf (seperti panjang karakter, rasio huruf kapital, dan atribut cetak tebal) lalu diproses oleh algoritma Support Vector Machine (SVM). Algoritma SVM bekerja mencari bidang pemisah (hyperplane) optimal dengan margin terbesar antar kelas sehingga andal dalam mengklasifikasikan blok naskah menjadi judul bab, sub-bab, paragraf isi, caption, maupun daftar pustaka (Hidayat dkk., 2024; Nabil dkk., 2026).",Paragraf Isi,0,0,laporan_ktis,0
+Damerau-Levenshtein Distance dan Model N-Gram,Sub-sub-bab,1,0,laporan_ktis,0
+"Damerau-Levenshtein Distance menghitung jumlah operasi penyuntingan minimum yang dibutuhkan untuk mengubah suatu kata salah menjadi kata baku di dalam kamus, mencakup empat operasi yaitu penyisipan (insertion), penghapusan (deletion), penggantian (substitution), dan penukaran dua huruf berdekatan (transposition) (Damerau, 1964; Santoso dkk., 2019). Untuk memilih kandidat perbaikan terbaik sesuai konteks kalimat serta mendeteksi kesalahan kata nyata (real-word error), sistem menggunakan model bahasa statistik N-Gram yang menghitung peluang kemunculan kata berdasarkan kata di sekitarnya pada korpus teks ilmiah bahasa Indonesia (Fahma dkk., 2018; Kusuma & Ratnasari, 2023).",Paragraf Isi,0,0,laporan_ktis,0
+Metode Pengembangan Prototipe,Sub-sub-bab,1,0,laporan_ktis,0
+Metode Prototipe (Prototyping Model) adalah pendekatan rekayasa perangkat lunak secara iteratif dengan membangun model kerja awal sistem terlebih dahulu agar dapat dievaluasi langsung bersama pengguna dan pembimbing. Metode ini relevan bagi sistem pemformatan dokumen KTIS karena ketepatan tata letak .docx serta variasi struktur naskah mentah mahasiswa memerlukan penyempurnaan bertahap berdasarkan hasil uji coba nyata pada pengolah kata.,Paragraf Isi,0,0,laporan_ktis,0
+Bab III Metodologi,Judul Bab,1,1,laporan_ktis,0
+Tempat dan Waktu Penelitian,Sub-bab,1,0,laporan_ktis,0
+"Penelitian dan perancangan sistem dilaksanakan di lingkungan Program Studi S1 Teknik Informatika, Fakultas Teknik, Universitas Sam Ratulangi Manado pada rentang waktu .",Paragraf Isi,0,0,laporan_ktis,0
+Alat dan Bahan,Sub-bab,1,0,laporan_ktis,0
+"Perangkat keras yang digunakan dalam pengembangan dan pelatihan model lokal ditunjukkan pada Tabel 3.1, sedangkan perangkat lunak serta pustaka pendukung yang digunakan tercantum pada Tabel 3.2. Bahan penelitian meliputi master template resmi KTIS Fakultas Teknik Universitas Sam Ratulangi (KTIS_MSW_A4.docx), sampel dokumen tugas akhir mahasiswa sebagai korpus dan dataset pelatihan klasifikasi struktur, serta daftar kata baku dan tidak baku KBBI.",Paragraf Isi,0,0,laporan_ktis,0
+Tabel 3.1. Spesifikasi perangkat keras yang digunakan dalam penelitian,Caption,0,1,laporan_ktis,0
+Tabel 3.2. Spesifikasi perangkat lunak dan pustaka pengembangan sistem,Caption,0,1,laporan_ktis,0
+Tahapan Penelitian (Metode Prototipe),Sub-bab,1,0,laporan_ktis,0
+"Pengembangan sistem mengikuti siklus iteratif metode Prototipe yang terdiri atas lima tahapan utama sebagaimana diilustrasikan pada Gambar 3.1. Tahapan dimulai dari identifikasi kebutuhan aturan KTIS, perancangan cepat arsitektur dan model lokal, pembangunan prototipe, serta evaluasi menyeluruh. Apabila hasil evaluasi belum memenuhi standar tata letak KTIS atau target akurasi model, sistem memasuki tahap penyempurnaan prototipe dan diuji kembali secara iteratif.",Paragraf Isi,0,0,laporan_ktis,0
+Gambar 3.1. Diagram alur metode Prototipe pada pengembangan sistem,Caption,0,1,laporan_ktis,0
+Arsitektur dan Alur Pemrosesan Sistem,Sub-bab,1,0,laporan_ktis,0
+"Arsitektur pemrosesan sistem mengintegrasikan layanan autentikasi multiperan, ekstraksi OOXML lokal, dua modul kecerdasan buatan lokal tanpa API eksternal, review interaktif pengguna, dan injeksi ke dalam master template KTIS sebagaimana ditunjukkan pada Gambar 3.2. Pada tahap awal, mahasiswa mengunggah berkas .docx mentah, lalu ekstraktor OOXML membaca node paragraf (<w:p>), properti tata letak fisik (<w:b>, <w:jc>, <w:sz>), serta berkas media gambar pada direktori word/media/.",Paragraf Isi,0,0,laporan_ktis,0
+Gambar 3.2. Diagram alur arsitektur pemrosesan format KTIS dan koreksi ejaan berbasis Machine Learning lokal dan OOXML,Caption,0,1,laporan_ktis,0
+Metode Klasifikasi Struktur Dokumen (TF-IDF dan SVM),Sub-bab,1,0,laporan_ktis,0
+"Setiap blok paragraf hasil ekstraksi menjalani tahap pra-pemrosesan teks (case folding, pembersihan karakter non-alfanumerik, dan tokenisasi) sebelum dibobotkan menggunakan metode TF-IDF. Nilai bobot kata t pada blok paragraf d dalam koleksi sebanyak N blok dokumen dihitung melalui Persamaan (3.1) (Wahyudi dkk., 2024):",Paragraf Isi,0,0,laporan_ktis,0
+(3.1),Paragraf Isi,0,0,laporan_ktis,0
+"di mana ft,d merupakan frekuensi kemunculan kata t pada blok d, N adalah jumlah total blok dalam dataset, dan dft adalah jumlah blok yang mengandung kata t. Vektor TF-IDF tersebut digabungkan dengan fitur XML paragraf (jumlah kata, rasio huruf kapital, status cetak tebal, dan perataan tengah) membentuk vektor fitur gabungan x. Selanjutnya, algoritma Support Vector Machine (SVM) menentukan kelas struktur blok (Judul Bab, Sub-bab, Sub-sub-bab, Paragraf Isi, Caption, atau Daftar Pustaka) berdasarkan nilai fungsi keputusan hyperplane maksimum sesuai Persamaan (3.2) (Hidayat dkk., 2024; Nabil dkk., 2026):",Paragraf Isi,0,0,laporan_ktis,0
+(3.2),Paragraf Isi,0,0,laporan_ktis,0
+Metode Koreksi Ejaan dan Standardisasi Kata,Sub-bab,1,0,laporan_ktis,0
+"Tahap koreksi ejaan memeriksa setiap token kata terhadap kamus kata baku KBBI dan daftar pemetaan kata tidak baku. Apabila kata tidak ditemukan dalam kamus (non-word error), sistem menghitung jarak sunting minimum terhadap kandidat kata di kamus menggunakan algoritma Damerau-Levenshtein Distance pada Persamaan (3.3), yang mendukung penghapusan, penyisipan, penggantian, serta penukaran dua huruf berdekatan (Damerau, 1964; Santoso dkk., 2019):",Paragraf Isi,0,0,laporan_ktis,0
+(3.3),Paragraf Isi,0,0,laporan_ktis,0
+"dengan biaya substitusi c = 0 jika ai = bj dan c = 1 jika ai ≠ bj, serta operasi transposisi berlaku apabila i, j > 1, ai = bj−1, dan ai−1 = bj. Untuk mengurutkan kandidat terbaik sekaligus mendeteksi kesalahan kata yang kebetulan baku (real-word error), probabilitas konteks antarkata dihitung menggunakan model bahasa Bigram N-Gram dengan Laplace smoothing pada Persamaan (3.4) (Fahma dkk., 2018; Kusuma & Ratnasari, 2023):",Paragraf Isi,0,0,laporan_ktis,0
+(3.4),Paragraf Isi,0,0,laporan_ktis,0
+"di mana C(wi−1, wi) adalah frekuensi kemunculan pasangan kata berurutan pada korpus skripsi berbahasa Indonesia dan V adalah jumlah kosakata unik korpus. Selain itu, kata yang cocok dengan kamus istilah asing ditandai agar diberi atribut cetak miring (<w:i/>) saat tahap injeksi OOXML, sedangkan kesalahan pemisahan kata depan (seperti 'di' dengan imbuhan pasif) diperbaiki melalui aturan morfosintaksis.",Paragraf Isi,0,0,laporan_ktis,0
+Metode Pemetaan dan Injeksi Struktur OOXML,Sub-bab,1,0,laporan_ktis,0
+"Setelah pengguna menyetujui hasil deteksi struktur dan saran perbaikan ejaan pada layar review, modul injeksi OOXML menyalin berkas master template KTIS ke memori, menyuntikkan paragraf beserta gambar dari naskah masukan, serta menerapkan style resmi sesuai ketentuan pada Tabel 3.3.",Paragraf Isi,0,0,laporan_ktis,0
+Tabel 3.3. Pemetaan hasil klasifikasi ke aturan OOXML template KTIS,Caption,0,1,laporan_ktis,0
+Metode Evaluasi dan Pengujian Sistem,Sub-bab,1,0,laporan_ktis,0
+"Evaluasi dilakukan melalui pengujian fungsional Black-Box, evaluasi kinerja klasifikasi struktur dan koreksi ejaan berdasarkan Confusion Matrix (True Positive, True Negative, False Positive, dan False Negative) menggunakan Persamaan (3.5), validasi struktur OOXML pada Microsoft Word, serta pengukuran kelayakan pengguna menggunakan System Usability Scale (SUS) oleh Brooke (1996) pada Persamaan (3.6):",Paragraf Isi,0,0,laporan_ktis,0
+(3.5),Paragraf Isi,0,0,laporan_ktis,0
+(3.6),Paragraf Isi,0,0,laporan_ktis,0
+Bab IV Hasil dan Pembahasan,Judul Bab,1,1,laporan_ktis,0
+Hasil Implementasi Sistem,Sub-bab,1,0,laporan_ktis,0
+Antarmuka Aplikasi dan Autentikasi Pengguna,Sub-sub-bab,1,0,laporan_ktis,0
+"Aplikasi web dirancang dengan pemisahan hak akses antara pengguna Mahasiswa dan Admin. Pengguna Mahasiswa dapat masuk ke sistem untuk mengunggah berkas .docx mentah, meninjau hasil klasifikasi struktur dan saran koreksi ejaan secara interaktif, serta mengunduh dokumen hasil pemformatan. Sementara itu, pengguna Admin mengelola master template KTIS resmi dan kamus kata baku. Tampilan antarmuka utama sistem ditunjukkan pada Gambar 4.1.",Paragraf Isi,0,0,laporan_ktis,0
+Gambar 4.1. Antarmuka unggah dokumen dan review interaktif sistem,Caption,0,1,laporan_ktis,0
+Implementasi Modul Ekstraksi dan Injeksi OOXML,Sub-sub-bab,1,0,laporan_ktis,0
+"Pemrosesan berkas .docx diimplementasikan menggunakan pustaka JSZip dan @xmldom/xmldom untuk membaca struktur internal word/document.xml tanpa ketergantungan pada aplikasi pengolah kata eksternal. Potongan Kode Program 4.1 memperlihatkan fungsi ekstraksi blok paragraf beserta ciri tata letak XML (bold dan alignment), sedangkan Potongan Kode Program 4.2 memperlihatkan fungsi penyisipan atribut cetak miring (<w:i/>) untuk istilah asing pada node run (<w:r>) sebelum berkas dikemas ulang ke dalam master template.",Paragraf Isi,0,0,laporan_ktis,0
+Potongan Kode Program 4.1. Fungsi ekstraksi blok paragraf dan ciri XML dari berkas .docx,Caption,0,1,laporan_ktis,0
+Potongan Kode Program 4.2. Fungsi penambahan node run dengan atribut cetak miring OOXML,Caption,0,1,laporan_ktis,0
+Implementasi Modul Machine Learning Lokal,Sub-sub-bab,1,0,laporan_ktis,0
+"Layanan pemrosesan cerdas lokal dijalankan pada lingkungan Python menggunakan pustaka scikit-learn tanpa mengirimkan data naskah ke API eksternal. Modul klasifikasi struktur memproses gabungan vektor TF-IDF dan ciri XML menjadi prediksi kelas bagian KTIS, sedangkan modul koreksi ejaan memadukan kamus KBBI, perhitungan jarak sunting Damerau-Levenshtein, serta probabilitas Bigram N-Gram untuk menghasilkan daftar saran perbaikan kata yang ditampilkan pada antarmuka review.",Paragraf Isi,0,0,laporan_ktis,0
+Hasil Pengujian Sistem,Sub-bab,1,0,laporan_ktis,0
+Pengujian Fungsional (Black-Box Testing),Sub-sub-bab,1,0,laporan_ktis,0
+"Pengujian fungsional dilakukan menggunakan metode Black-Box untuk memverifikasi kesesuaian seluruh alur fitur aplikasi, mulai dari autentikasi pengguna hingga pengunduhan dokumen hasil. Rincian skenario dan hasil pengujian fungsional disajikan pada Tabel 4.1.",Paragraf Isi,0,0,laporan_ktis,0
+Tabel 4.1. Hasil pengujian fungsional (Black-Box) sistem,Caption,0,1,laporan_ktis,0
+Pengujian Kinerja Model Klasifikasi dan Koreksi Ejaan,Sub-sub-bab,1,0,laporan_ktis,0
+"Pengujian kuantitatif terhadap model klasifikasi struktur dokumen (TF-IDF + SVM) dan modul koreksi ejaan (Damerau-Levenshtein + N-Gram) dievaluasi menggunakan metrik Accuracy, Precision, Recall, dan F1-Score. Ringkasan hasil pengukuran kinerja kedua modul ditampilkan pada Tabel 4.2.",Paragraf Isi,0,0,laporan_ktis,0
+Tabel 4.2. Hasil evaluasi kinerja model Machine Learning dan NLP,Caption,0,1,laporan_ktis,0
+Validasi Tata Letak KTIS dan Evaluasi Pengguna,Sub-sub-bab,1,0,laporan_ktis,0
+"Dokumen keluaran hasil injeksi OOXML diperiksa secara langsung pada Microsoft Word untuk memastikan kepatuhan terhadap parameter tata letak KTIS, sebagaimana tercantum pada Tabel 4.3. Evaluasi kelayakan pengguna turut diukur menggunakan kuesioner System Usability Scale (SUS).",Paragraf Isi,0,0,laporan_ktis,0
+Tabel 4.3. Hasil validasi kesesuaian parameter tata letak KTIS,Caption,0,1,laporan_ktis,0
+Pembahasan,Sub-bab,1,0,laporan_ktis,0
+"Integrasi antara ekstraksi struktur OOXML langsung, pemrosesan Machine Learning lokal, dan antarmuka review interaktif (human-in-the-loop) memberikan kendali penuh terhadap konsistensi tata letak dokumen tanpa bergantung pada layanan API kecerdasan buatan pihak ketiga. Dengan memisahkan peran antara ekstraksi isi naskah mentah dan penyuntikan ke dalam master template KTIS, pengaturan halaman bawaan seperti section break, gaya Heading, dan penomoran halaman tetap terjaga secara presisi.",Paragraf Isi,0,0,laporan_ktis,0
+"Penerapan mekanisme verifikasi interaktif sebelum pembentukan berkas akhir juga berperan penting untuk mencegah perubahan keliru pada istilah khusus, singkatan teknis, atau nama diri. Di sisi lain, sistem memiliki keterbatasan yaitu membutuhkan berkas masukan .docx dengan pemisahan paragraf yang logis serta tidak melakukan perubahan substansi atau fakta kalimat demi menjaga keaslian karya ilmiah penulis.",Paragraf Isi,0,0,laporan_ktis,0
+Bab V Penutup,Judul Bab,1,1,laporan_ktis,0
+Kesimpulan,Sub-bab,1,0,laporan_ktis,0
+"Berdasarkan perancangan dan implementasi sistem yang telah dilakukan, dapat disimpulkan bahwa:",Paragraf Isi,0,0,laporan_ktis,0
+1. Aplikasi web generator format dokumen karya tulis ilmiah dengan hak akses multiperan (Mahasiswa dan Admin) berhasil dirancang untuk mengotomatisasi penataan berkas .docx mentah ke dalam standar KTIS.,Paragraf Isi,0,0,laporan_ktis,0
+"2. Kombinasi TF-IDF dan Support Vector Machine (SVM) bersama fitur XML mampu mengklasifikasikan bagian struktur dokumen secara lokal, sedangkan Damerau-Levenshtein Distance, kamus KBBI, dan N-Gram mampu mendeteksi typo, kata tidak baku, serta istilah asing tanpa API pihak ketiga.",Paragraf Isi,0,0,laporan_ktis,0
+"3. Mesin manipulasi langsung struktur OOXML menggunakan JSZip dan @xmldom/xmldom mampu menyuntikkan teks, atribut cetak miring, serta media gambar ke dalam master template KTIS dengan tetap menjaga konsistensi tata letak dan penomoran halaman.",Paragraf Isi,0,0,laporan_ktis,0
+Saran,Sub-bab,1,0,laporan_ktis,0
+"Berdasarkan evaluasi rancangan dan keterbatasan sistem, saran pengembangan lanjutan yang direkomendasikan adalah sebagai berikut:",Paragraf Isi,0,0,laporan_ktis,0
+1. Memperluas variasi dataset korpus karya tulis ilmiah dari berbagai disiplin ilmu guna meningkatkan generalisasi model klasifikasi struktur dan N-Gram.,Paragraf Isi,0,0,laporan_ktis,0
+2. Menambahkan dukungan pembacaan dan penataan otomatis referensi gaya sitasi maupun tabel kompleks yang memiliki penggabungan sel (merged cells).,Paragraf Isi,0,0,laporan_ktis,0
+3. Mengembangkan fitur pengelolaan multi-template untuk mendukung standar tata tulis pada program studi maupun jurnal ilmiah yang berbeda.,Paragraf Isi,0,0,laporan_ktis,0
+Daftar Pustaka,Judul Bab,1,1,laporan_ktis,0
+"Brooke, J. (1996). SUS: A ""quick and dirty"" usability scale. Dalam P. W. Jordan, B. Thomas, B. A. Weerdmeester, & I. L. McClelland (Eds.), Usability Evaluation in Industry (hlm. 189–194). Taylor & Francis.",Daftar Pustaka,0,0,laporan_ktis,0
+"Damerau, F. J. (1964). A technique for computer detection and correction of spelling errors. Communications of the ACM, 7(3), 171–176. https://doi.org/10.1145/363958.363994",Daftar Pustaka,0,0,laporan_ktis,0
+Ecma International. (2021). ECMA-376: Office Open XML File Formats (5th ed.). Ecma International.,Daftar Pustaka,0,0,laporan_ktis,0
+"Fahma, A. I., Cholissodin, I., & Perdana, R. S. (2018). Identifikasi Kesalahan Penulisan Kata (Typographical Error) pada Dokumen Berbahasa Indonesia Menggunakan Metode N-gram dan Levenshtein Distance. Jurnal Pengembangan Teknologi Informasi dan Ilmu Komputer (JPTIIK), 2(1), 53–62.",Daftar Pustaka,0,0,laporan_ktis,0
+"Firmansyah, F., Nurchaya, S. D., & Alfy, Z. R. (2024). Implementasi Algoritma Blowfish Pada Sistem Manajemen Surat Dengan Pendekatan Rational Unified Process Yang Ramah Lingkungan. JSiI (Jurnal Sistem Informasi), 11(2). https://doi.org/10.30656/jsii.v11i2.9065",Daftar Pustaka,0,0,laporan_ktis,0
+"Halim, J. T., Hiryanto, L., & Lewenusa, I. (2025). Pendeteksian Kesalahan Ketik dengan Damerau-Levenshtein Distance dan Trie. Jurnal Ilmu Komputer dan Sistem Informasi (JIKSI), 13(1). https://doi.org/10.24912/jiksi.v13i1.32854",Daftar Pustaka,0,0,laporan_ktis,0
+"Hidayat, S., Napitupulu, H., & Gusriani, N. (2024). Penerapan Model Support Vector Machine pada Kasus Klasifikasi Teks Berdasarkan Tujuan SDGs Ke Tiga, Empat, dan Enam. SISINFO: Jurnal Sistem Informasi dan Informatika, 6(2). https://doi.org/10.37278/sisinfo.v6i2.893",Daftar Pustaka,0,0,laporan_ktis,0
+"Kusuma, A. T., & Ratnasari, C. I. (2023). Comparison of Spell Correction in Bahasa Indonesia: Peter Norvig, LSTM, and N-gram. JIKO (Jurnal Informatika dan Komputer), 6(3), 214–220. https://doi.org/10.33387/jiko.v6i3.7072",Daftar Pustaka,0,0,laporan_ktis,0
+"Martin, R., Naga, D. S., & Mawardi, V. C. (2021). Penggunaan Spelling Correction dengan Metode Peter Norvig dan N-Gram. Jurnal Ilmu Komputer dan Sistem Informasi (JIKSI), 9(1). https://doi.org/10.24912/jiksi.v9i1.11591",Daftar Pustaka,0,0,laporan_ktis,0
+"Nabil, A. A., Wildantama, F. R., Satrianto, D., Bakara, M. G., Budiawan, I., & Mulyati, D. (2026). Klasifikasi Hoax Menggunakan Metode TF-IDF + SVM. Jurnal Pengabdian Masyarakat dan Riset Pendidikan (JERKIN), 4(3). https://doi.org/10.31004/jerkin.v4i3.5078",Daftar Pustaka,0,0,laporan_ktis,0
+"Sani, R. R., Pratiwi, Y. A., Winarno, S., Udayanti, E. D., & Alzami, F. (2022). Analisis Perbandingan Algoritma Naive Bayes Classifier dan Support Vector Machine untuk Klasifikasi Berita Hoax pada Berita Online Indonesia. Jurnal Masyarakat Informatika, 13(2). https://doi.org/10.14710/jmasif.13.2.47983",Daftar Pustaka,0,0,laporan_ktis,0
+"Santoso, P., Yuliawati, P., Shalahuddin, R., & Wibawa, A. P. (2019). Damerau Levenshtein Distance for Indonesian Spelling Correction. Jurnal Informatika, Universitas Ahmad Dahlan.",Daftar Pustaka,0,0,laporan_ktis,0
+"Shalihah, R., Ningrum, I. P., Sajiah, A. M., & Sarita, M. I. (2023). Penerapan Metode N-Gram Untuk Memperbaiki Kesalahan Penulisan Ejaan Kata Kunci Pada Aplikasi Pencarian Hadis. semanTIK : Teknik Informasi, 9(1). https://doi.org/10.55679/semantik.v9i1.15344",Daftar Pustaka,0,0,laporan_ktis,0
+"Suca, E. G., & Corrêa da Silva, F. S. (2013). An Ontology for Portability and Interoperability Digital Documents – An Approach in Document Engineering using Ontologies. Proceedings of KMIS-2013, 373–380. https://doi.org/10.5220/0004547503730380",Daftar Pustaka,0,0,laporan_ktis,0
+"Triyana, M. H., & Fianty, M. I. (2023). Optimizing Educational Institutions: Web-Based Document Management. International Journal of Science, Technology & Management, 4(6). https://doi.org/10.46729/ijstm.v4i6.976",Daftar Pustaka,0,0,laporan_ktis,0
+"Wahyudi, T., Rudiman, & Verdikha, N. A. (2024). Klasifikasi Sentimen X-Twitter Perihal Pemindahan Ibu Kota Indonesia Menggunakan Ekstraksi Fitur TF-IDF dan Metode Support Vector Machine (SVM). Jurnal Teknologi Informasi (JTI), 18(2). https://doi.org/10.47111/jti.v18i2.15015",Daftar Pustaka,0,0,laporan_ktis,0
+"Wibawa, A. P., dkk. (2020). Damerau Levenshtein Distance dengan Metode Empiris untuk Koreksi Ejaan Bahasa Indonesia. ILKOM Jurnal Ilmiah, 12(3), 176–182. https://doi.org/10.33096/ilkom.v12i3.600.176-182",Daftar Pustaka,0,0,laporan_ktis,0
+"Xu, Y., Li, M., Cui, L., Huang, S., Wei, F., & Zhou, M. (2020). LayoutLM: Pre-training of Text and Layout for Document Image Understanding. Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD '20). https://doi.org/10.1145/3394486.3403172",Daftar Pustaka,0,0,laporan_ktis,0
+"Latar belakang memuat fakta-fakta relevan sebagai titik tolak merumuskan masalah yang diangkat dalam Tugas Akhir, serta alasan-alasan mengapa masalah yang dikemukakan. Di dalam latar belakang dipaparkan secara ringkas teori serta hasil-hasil penelitian yang terkait. Hal-hal yang dipaparkan harus berdasarkan temuan ilmiah yang dipublikasikan atau dari laporan sebuah institusi resmi. Sangat disarankan agar dalam setiap paragraf terdapat sekurang-kurangnya tiga referensi. Sehingga, masalah yang diangkat berpijak dari landasan yang kokoh, dan dapat dipertanggungjawabkan secara akademis.",Paragraf Isi,0,0,template_ktis,0
+Judul bab dituliskan menggunakan style “Isi: 1. Judul Bab” dan untuk sub-bab menggunakan style “Isi 2: Judul Sub-bab.” Untuk teks penjelasan ini ditulis menggunakan style “Isi: 4. Teks isi.”,Paragraf Isi,0,0,template_ktis,0
+Rumusan masalah merupakan pernyataan mengenai ruang lingkup masalah yang akan diteliti berdasarkan identifikasi dalam latar belakang. Rumusan masalah dinyatakan dalam bentuk kalimat deklaratif atau kalimat tanya yang tegas.,Paragraf Isi,0,0,template_ktis,0
+Batasan masalah memuat kondisi atau ruang lingkup sehingga permasalahan yang akan diteliti/dibahas tidak sampai melebar atau meluas.,Paragraf Isi,0,0,template_ktis,0
+Tujuan penelitian merupakan deklarasi dari apa yang hendak dicapai dalam Tugas Akhir yang dikerjakan.,Paragraf Isi,0,0,template_ktis,0
+"Menyatakan kontribusi yang diberikan oleh Tugas Akhir yang dibuat, baik secara teori maupun praktis. Manfaat teoritis berkaitan dengan pengembangan ilmu, sedangkan manfaat praktis berhubungan langsung dengan penggunaan untuk menunjang pembangunan.",Paragraf Isi,0,0,template_ktis,0
+"Kajian Pustaka atau sering disebut juga Penelitian Terkait merupakan penjabaran dari pekerjaan-pekerjaan serupa yang telah dipublikasikan. Bagian ini penting karena menjadi dasar untuk mengklaim keunikan dari Tugas Akhir yang dikerjakan. Bagian ini diisi dengan pembahasan dari publikasi-publikasi dengan objek atau metode yang serupa, hasil yang dicapai, serta benang merah antar referensi-referensi tersebut. Sebagai rule-of-thumb, artikel-artikel dapat dikelompokkan dan dibahas dalam satu paragraf, demikian pula artikel-artikel lainnya juga dikelompokkan dan dapat dibahas dalam paragraf terpisah. Dengan demikian, nantinya akan terdapat beberapa paragraf yang masing-masing membahas sebuah tren dalam bidang yang dikaji pada Tugas Akhir yang sementara dikerjakan.",Paragraf Isi,0,0,template_ktis,0
+"Selain penjabaran secara deskriptif, sebuah tabel yang merangkum penelitian-penelitian terkait dapat pula ditambahkan. Tabel ini akan memudahkan pembaca untuk menemukan poin-poin penting dari penelitian-penelitian terkait.",Paragraf Isi,0,0,template_ktis,0
+"Laporan Tugas Akhir adalah sebuah tulisan ilmiah, sehingga sumber yang digunakan sebagai rujukan haruslah juga dari tulisan ilmiah yang berkualitas baik. Dengan demikian, tulisan dari blog atau web tidak dapat dijadikan referensi pada kajian pustaka. Manual atau petunjuk penggunaan alat atau perangkat lunak dapat dijadikan referensi ketika menjelaskan mengenai alat atau perangkat lunak terkait.Sangat disarankan untuk menggunakan referensi ilmiah yang terpublikasi dalam lima tahun terakhir. Perlu diperhatikan juga jurnal dimana artikel tersebut dipublikasikan. Prioritaskan artikel dari jurnal internasional yang terindeks pada basis data bereputasi, atau jurnal nasional yang memiliki akreditasi peringkat satu atau dua, terutama apabila menargetkan untuk publikasi di jurnal yang berada di kategori tersebut. Untuk artikel yang dipublikasikan lebih dari lima tahun lalu dapat tetap digunakan sebagai referensi apabila memiliki sitasi yang sangat banyak dan tetap digunakan sebagai landasan penelitian ilmiah pada jurnal internasional bereputasi pada beberapa tahun terakhir.",Paragraf Isi,0,0,template_ktis,0
+"Untuk setiap artikel yang dirujuk, cantumkan sitasi dengan menggunakan gaya American Psychological Association (APA) sebagaimana ditunjukkan dalam contoh di dokumen ini . Gunakan aplikasi seperti Mendeley untuk memudahkan pengelolaan, sekaligus untuk selalu mendapatkan versi terbaru dari gaya sitasi. juga merupakan gaya penulisan APA yang dapat digunakan untuk mencantumkan info sitasi di awal kalimat atau dalam kondisi lain yang serupa.",Paragraf Isi,0,0,template_ktis,0
+"Kajian pustaka harus diusahakan terdapat sekurangnya 15 referensi yang dengan jelas dideskripsikan, sehingga posisi topik Tugas Akhir yang dikerjakan dapat dijelaskan dengan baik. Penulisan kajian pustaka yang baik bermanfaat dalam mendukung pernyataan mengenai kebaruan dan/atau keunikan dari tugas akhir yang dikerjakan. Tidak ada pedoman yang baku terkait penulisan kajian pustaka, namun sekurangnya harus membahas mengenai latar belakang atau masalah spesifik yang dibahas, solusi yang ditawarkan atau diteliti, metode beserta parameter atau variabel yang digunakan, serta hasil yang didapat. Semakin spesifik atau semakin sempit lingkup yang dibahas dalam kajian pustaka dengan jumlah referensi yang semakin banyak, akan meningkatkan kualitas dari kajian pustaka, dan nantinya berdampak pada pernyataan yang ditarik dari kajian pustaka tersebut. Tabel 2.1 menunjukkan contoh penulisan ringkasan (summary) dari penelitian terkait, disalin dari artikel yang dipublikasikan oleh Perhatikan bahwa hanya tabel tersebut yang disalin. Contoh penulisan kajian lengkap tentang penelitian-penelitian terkait dapat langsung dibaca pada artikel tersebut. Tabel 2.1 juga merupakan contoh peletakkan tabel, yang berlaku juga untuk gambar, dimana elemen-elemen tersebut sebaiknya diletakkan di bagian atas atau bawah halaman dengan menggunakan textbox. Perujukkan terhadap gambar atau tabel tidak menggunakan kata-kata seperti “di bawah ini” atau “di atas ini” melainkan menggunakan kategori, nomor bab, urutan tabel pada bab, seperti Tabel 2.1.",Paragraf Isi,0,0,template_ktis,0
+Dasar Teori 1,Sub-bab,1,0,template_ktis,0
+"Selain penelitian terkait, kemukakan pula teori-teori yang mendukung pengerjaan Tugas Akhir. Teori-teori ini pun harus berasal dari sumber yang valid, bukan dari blog atau website yang tidak jelas penyuntingannya. Untuk menghindari terjadinya kemiripan yang tinggi, hanya teori yang spesifik terkait yang perlu dijelaskan.",Paragraf Isi,0,0,template_ktis,0
+Judul Sub-sub Bab 1,Sub-sub-bab,1,0,template_ktis,0
+"Jika diperlukan, topik yang dijabarkan dalam sebuah sub bab dapat dipecah menjadi dua atau lebih sub-sub bab.",Paragraf Isi,0,0,template_ktis,0
+Judul Sub-sub Bab 2,Sub-sub-bab,1,0,template_ktis,0
+"Penjabaran sub bab dengan satu sub-sub bab tidak diperlukan karena dapat langsung digabung menjadi satu sub bab saja, tidak perlu ada sub-sub bab. Hindari penulisan dasar teori yang bertele-tele, karena dapat meningkatkan kemiripan dengan dokumen lain. Alih-alih menjabarkan teori dengan panjang lebar, tuliskan dasar teori dengan padat, dan cantumkan referensi yang jelas.",Paragraf Isi,0,0,template_ktis,0
+"Metodologi merupakan penjelasan bagaimana kegiatan penelitian atau pengerjaan tugas akhir dijalankan, alat, bahan, tempat, serta hal-hal lain terkait teknis pelaksanaan penelitian atau pengerjaan tugas akhir yang dapat mempengaruhi hasil. Penjelasan ini menjadi penting karena salah satu prinsip dari penelitian dan pengerjaan tugas akhir adalah repeatable, yang berarti eksperimen yang dilakukan oleh peneliti juga harus dapat diulangi atau dilakukan oleh orang lain. Hal ini juga berkaitan dengan prinsip validity dari hasil penelitian, dimana hasil yang didapatkan dari langkah-langkah yang sesuai dengan metodologi yang dijabarkan dapat diikuti dan divalidasi oleh orang lain.",Paragraf Isi,0,0,template_ktis,0
+"Umumnya, alur pengerjaan disajikan dalam sebuah diagram atau bagan yang menunjukkan poin-poin atau langkah-langkah mayor yang dilaksanakan. Hal-hal yang tercantum pada diagram perlu dijabarkan secara mendetail, bukan hanya sekedarkan ditampilkan. Selain itu, dalam penjelasan juga harus mencantumkan sitasi yang menunjukkan bahwa langkah yang sedang dijelaskan juga telah atau pernah dilakukan oleh orang lain. Langkah-langkah yang dilakukan dan dijabarkan di bagian metodologi ini dapat merupakan gabungan atau kombinasi dari langkah-langkah pada pekerjaan-pekerjaan sebelumnya. Jika dilakukan demikian, maka dapat memperkuat pernyataan tentang novelty dari pekerjaan yang sedang dilaksanakan.",Paragraf Isi,0,0,template_ktis,0
+"Gambar 3.1 menunjukkan contoh bagan yang mengilustrasikan jalannya penelitian, diambil dari publikasi oleh . Peletakkan dalam satu halaman tersendiri dengan orientasi landscape hanyalah contoh. Pada prakteknya dapat disesuaikan dengan ukuran gambar masing-masing. Perhatikan bahwa untuk penggunaan gambar, usahakan menggunakan citra vektor, terutama untuk diagram dan grafik. Untuk citra bitmap, pastikan resolusi gambar di atas 300 dot per inch (dpi), sehingga kualitas tampilan terjaga dan semua aspek yang hendak ditonjolkan pada gambar dapat terlihat dengan jelas oleh pembaca.",Paragraf Isi,0,0,template_ktis,0
+Gambar 3.1. Contoh bagan yang menjabarkan mengenai langkah-langkah dalam penelitian/pengerjaan tugas akhir.,Caption,0,1,template_ktis,0
+Hasil Eksperimen 1,Sub-bab,1,0,template_ktis,0
+"Sesuai dengan panduan, maka pada bagian ini disampaikan hasil-hasil dari eksperimen atau langkah-langkah yang sudah dikerjakan. Potongan Kode Program 4.1 menunjukkan contoh typesetting kode program dalam dokumen Skripsi/Tugas Akhir. Untuk kode program dalam bagian isi, cukup memasukkan potongan kode sesuai bagian yang sedang dibahas. Keseluruhan kode dapat dimasukkan pada lampiran atau menyertakan alamat repository dari Version Control System (VCS) yang digunakan, jika sangat panjang dan kompleks. Sama seperti gambar dan tabel, potongan kode program juga diletakkan di atas atau di bawah, bukan di tengah-tengah teks.",Paragraf Isi,0,0,template_ktis,0
+Potongan Kode Program 4.1. Deklarasi pada docker-bake.hcl,Caption,0,1,template_ktis,0
+"Bagian pembahasan berisikan interpretasi mendalam dari hasil yang didapat, dan tidak lagi ada hasil atau temuan baru yang dijabarkan di bagian ini. Bagian ini juga berisi perbandingan dengan penelitian atau produk lain yang serupa. Kemudian jabarkan juga apa yang menjadi kekurangan atau keterbatasan. Terakhir, paparkan implikasi atau dampak yang dapat ditimbulkan dari tugas akhir yang dikerjakan. Semua bagian tersebut haruslah didukung oleh referensi. Ketika membandingkan dengan pekerjaan lain, sangat mungkin didapati keterbatasan atau kelemahan. Hal inilah yang menjadi bahan bagi penelitian/pengembangan selanjutnya.",Paragraf Isi,0,0,template_ktis,0
+Sampaikan kesimpulan dari pekerjaan yang dilakukan dengan menyandingkan temuan yang dipaparkan pada Bab IV dengan Tujuan yang dikemukakan pada sub-bab 1.4.,Paragraf Isi,0,0,template_ktis,0
+Paparkan saran untuk penelitian/pengembangan selanjutnya. Bagian ini harus selaras dengan keterbatasan yang dibahas pada Pembahasan.,Paragraf Isi,0,0,template_ktis,0
+1.1 Latar Belakang,Sub-bab,1,0,u.PDF,0
+Mahasiswa sebagai individu yang berada dalam fase transisi menuju,Paragraf Isi,0,0,u.PDF,0
+kedewasaan sering kali menghadapi tekanan sosial yang kompleks. Salah satu tekanan,Paragraf Isi,0,0,u.PDF,0
+"yang paling umum adalah kesulitan untuk menolak permintaan dari orang lain, baik",Paragraf Isi,0,0,u.PDF,0
+"itu teman, senior, maupun dosen. Kesulitan ini muncul karena adanya kekhawatiran",Paragraf Isi,0,0,u.PDF,0
+"akan dianggap egois, tidak loyal, atau tidak peduli terhadap lingkungan sekitar. Dalam",Paragraf Isi,0,0,u.PDF,0
+"literatur psikologi, perilaku ini dikenal sebagai people pleasing, yaitu kecenderungan",Paragraf Isi,0,0,u.PDF,0
+individu untuk selalu mengutamakan kebutuhan orang lain di atas kebutuhan,Paragraf Isi,0,0,u.PDF,0
+pribadinya demi mendapatkan validasi sosial atau menghindari konflik. People,Paragraf Isi,0,0,u.PDF,0
+"pleasing didorong oleh ketakutan akan penolakan (fear of rejection), kebutuhan akan",Paragraf Isi,0,0,u.PDF,0
+"persetujuan (need for approval), dan kecemasan terkait penerimaan sosial.",Paragraf Isi,0,0,u.PDF,0
+Fenomena people pleasing telah menjadi perhatian serius di ranah akademik.,Paragraf Isi,0,0,u.PDF,0
+"Berdasarkan penelitian Tanghana dkk. (2025), ditemukan bahwa 81% mahasiswa",Paragraf Isi,0,0,u.PDF,0
+"memiliki kecenderungan perilaku people pleasing tingkat sedang hingga tinggi, yang",Paragraf Isi,0,0,u.PDF,0
+"ditandai dengan perasaan ambivalensi emosional atau merasa lega setelah menolong,",Paragraf Isi,0,0,u.PDF,0
+"namun di sisi lain merasa menyesal, terbebani, hingga marah pada diri sendiri. Kondisi",Paragraf Isi,0,0,u.PDF,0
+ini jika dibiarkan akan berujung pada burnout atau kelelahan mental kronis yang,Paragraf Isi,0,0,u.PDF,0
+"menurunkan produktivitas mahasiswa (Maharani, 2025; Maslach et al., 2016).",Paragraf Isi,0,0,u.PDF,0
+Maharani (2025) dalam penelitiannya tentang pengaruh perilaku people pleaser,Paragraf Isi,0,0,u.PDF,0
+terhadap self-esteem mahasiswa S1 di Kota Makassar menemukan bahwa perilaku,Paragraf Isi,0,0,u.PDF,0
+"people pleasing memiliki pengaruh sebesar 13,4% terhadap penurunan harga diri",Paragraf Isi,0,0,u.PDF,0
+mahasiswa. Penelitian tersebut juga mengidentifikasi bahwa mahasiswa dengan,Paragraf Isi,0,0,u.PDF,0
+"kecenderungan people pleasing tinggi cenderung mengalami kelelahan emosional,",Paragraf Isi,0,0,u.PDF,0
+"kecemasan, dan kesulitan dalam menetapkan batasan pribadi (personal boundaries).",Paragraf Isi,0,0,u.PDF,0
+Hal ini diperkuat oleh Zalika & Nisa (2024) yang menemukan bahwa kurangnya self-,Paragraf Isi,0,0,u.PDF,0
+boundaries merupakan faktor utama yang menyebabkan seseorang terus terjebak,Paragraf Isi,0,0,u.PDF,0
+"Ironisnya, banyak mahasiswa tidak menyadari bahwa perilaku tersebut",Paragraf Isi,0,0,u.PDF,0
+merupakan bentuk masalah kesehatan mental karena sering dianggap sebagai sikap,Paragraf Isi,0,0,u.PDF,0
+"yang baik, peduli, atau loyal. Padahal, menurut Kusuma dkk. (2025), people pleasing",Paragraf Isi,0,0,u.PDF,0
+"yang berlebihan dapat menyebabkan kelelahan emosional, kehilangan jati diri, dan",Paragraf Isi,0,0,u.PDF,0
+gangguan kesehatan mental seperti kecemasan dan depresi. Kondisi ini semakin,Paragraf Isi,0,0,u.PDF,0
+"diperparah oleh minimnya literasi kesehatan mental di kalangan mahasiswa, sehingga",Paragraf Isi,0,0,u.PDF,0
+mereka tidak memiliki pemahaman yang cukup untuk mengenali dan mengatasi,Paragraf Isi,0,0,u.PDF,0
+"Media edukasi yang tersedia saat ini umumnya berupa artikel, seminar, atau",Paragraf Isi,0,0,u.PDF,0
+konten media sosial yang bersifat satu arah (one-way communication). Media-media,Paragraf Isi,0,0,u.PDF,0
+tersebut cenderung pasif dan kurang mampu memberikan pengalaman emosional yang,Paragraf Isi,0,0,u.PDF,0
+"mendalam kepada pengguna (Naratama dkk., 2023). Mahasiswa hanya menerima",Paragraf Isi,0,0,u.PDF,0
+informasi tanpa benar-benar merasakan konsekuensi dari perilaku yang mereka,Paragraf Isi,0,0,u.PDF,0
+"pelajari. Akibatnya, pemahaman yang diperoleh bersifat teoretis dan sulit",Paragraf Isi,0,0,u.PDF,0
+Berdasarkan pra-survei yang dilakukan peneliti terhadap 24 mahasiswa di,Paragraf Isi,0,0,u.PDF,0
+"Universitas Sam Ratulangi, ditemukan bahwa 91,6% responden menyatakan",Paragraf Isi,0,0,u.PDF,0
+membutuhkan media simulasi interaktif untuk memahami dan melatih kemampuan,Paragraf Isi,0,0,u.PDF,0
+menetapkan batasan diri (self-boundary). Hal ini mengindikasikan adanya,Paragraf Isi,0,0,u.PDF,0
+kesenjangan antara kebutuhan mahasiswa akan media edukasi yang interaktif dengan,Paragraf Isi,0,0,u.PDF,0
+Visual novel sebagai genre permainan video memiliki karakteristik unik yang,Paragraf Isi,0,0,u.PDF,0
+menjadikannya media yang potensial untuk mengatasi permasalahan tersebut. Visual,Paragraf Isi,0,0,u.PDF,0
+"novel berfokus pada penyampaian cerita melalui teks, gambar, dan musik, dengan",Paragraf Isi,0,0,u.PDF,0
+sistem branching choice (pilihan bercabang) yang memungkinkan pemain untuk,Paragraf Isi,0,0,u.PDF,0
+terlibat langsung dalam alur cerita dan mengalami sendiri konsekuensi dari setiap,Paragraf Isi,0,0,u.PDF,0
+"keputusan yang diambil (Marudin dkk., 2024; Cavallaro, 2010). Naratama dkk. (2023)",Paragraf Isi,0,0,u.PDF,0
+juga menegaskan bahwa visual novel efektif sebagai media pembelajaran karena,Paragraf Isi,0,0,u.PDF,0
+"sifatnya yang interaktif dan naratif, sehingga pesan yang disampaikan lebih mudah",Paragraf Isi,0,0,u.PDF,0
+"Lebih lanjut, visual novel memiliki keunggulan dalam membangun empati dan",Paragraf Isi,0,0,u.PDF,0
+refleksi diri karena pemain ditempatkan pada posisi karakter utama dan harus,Paragraf Isi,0,0,u.PDF,0
+menghadapi dilema yang sama seperti yang dialami oleh people pleaser di dunia nyata.,Paragraf Isi,0,0,u.PDF,0
+Penelitian menunjukkan bahwa visual novel efektif sebagai media edukasi kesehatan,Paragraf Isi,0,0,u.PDF,0
+mental dan merupakan alternatif efektif dibandingkan materi edukasi tradisional.,Paragraf Isi,0,0,u.PDF,0
+"Dengan demikian, pemain tidak hanya memahami konsep people pleasing secara",Paragraf Isi,0,0,u.PDF,0
+"teoretis, tetapi juga merasakan tekanan psikologis yang menyertainya.",Paragraf Isi,0,0,u.PDF,0
+"Untuk meningkatkan efektivitas simulasi, penelitian ini menerapkan mekanik",Paragraf Isi,0,0,u.PDF,0
+Resisted User Interface sebagai bagian dari permainan. Mekanik ini memberikan,Paragraf Isi,0,0,u.PDF,0
+hambatan visual atau tekanan pada elemen interaksi untuk menyimulasikan beban,Paragraf Isi,0,0,u.PDF,0
+"mental yang dirasakan seorang people pleaser saat mencoba berkata ""tidak"" (Sutopo",Paragraf Isi,0,0,u.PDF,0
+"& Pamungkas, 2022). Friction dalam antarmuka pengguna merujuk pada segala aspek",Paragraf Isi,0,0,u.PDF,0
+"interaksi yang memperlambat, memperumit, atau menciptakan resistensi dalam",Paragraf Isi,0,0,u.PDF,0
+"perjalanan pengguna menuju tujuan mereka. Dengan demikian, pengalaman bermain",Paragraf Isi,0,0,u.PDF,0
+menjadi lebih dekat dengan realitas psikologis yang ingin disimulasikan.,Paragraf Isi,0,0,u.PDF,0
+"Berdasarkan uraian di atas, penelitian ini bertujuan untuk mengembangkan",Paragraf Isi,0,0,u.PDF,0
+game visual novel sebagai media simulasi tekanan psikologis people pleasing pada,Paragraf Isi,0,0,u.PDF,0
+mahasiswa. Game ini diharapkan dapat menjadi sarana refleksi mandiri bagi,Paragraf Isi,0,0,u.PDF,0
+"mahasiswa untuk mengenali dan memahami dampak perilaku people pleasing, serta",Paragraf Isi,0,0,u.PDF,0
+melatih kemampuan menetapkan batasan diri melalui pengalaman interaktif yang,Paragraf Isi,0,0,u.PDF,0
+1.2 Rumusan Masalah,Sub-bab,1,0,u.PDF,0
+"Berdasarkan latar belakang yang telah diuraikan, rumusan masalah dalam",Paragraf Isi,0,0,u.PDF,0
+1. Bagaimana mengembangkan game visual novel sebagai media simulasi,Paragraf Isi,0,0,u.PDF,0
+3. Bagaimana efektivitas game visual novel sebagai media simulasi dalam,Paragraf Isi,0,0,u.PDF,0
+1.3 Batasan Masalah,Sub-bab,1,0,u.PDF,0
+"Agar penelitian ini lebih terarah dan tidak melebar, maka diberikan batasan",Paragraf Isi,0,0,u.PDF,0
+2. Metodologi pengembangan sistem menggunakan Multimedia Development,Paragraf Isi,0,0,u.PDF,0
+3. Mekanik Resisted User Interface diterapkan pada elemen pilihan jawaban,Paragraf Isi,0,0,u.PDF,0
+4. Subjek penelitian difokuskan pada mahasiswa aktif di lingkungan,Paragraf Isi,0,0,u.PDF,0
+5. Game dikembangkan untuk platform PC (Windows) dengan resolusi layar,Paragraf Isi,0,0,u.PDF,0
+6. Penelitian tidak melibatkan diagnosis klinis dan tidak menggantikan,Paragraf Isi,0,0,u.PDF,0
+1.4 Tujuan,Sub-bab,1,0,u.PDF,0
+1. Merancang dan membangun game visual novel edukasi sebagai media,Paragraf Isi,0,0,u.PDF,0
+"konsekuensi perilaku people pleasing melalui sistem keputusan, indikator",Paragraf Isi,0,0,u.PDF,0
+3. Mengevaluasi kelayakan game sebagai media edukasi melalui pengujian,Paragraf Isi,0,0,u.PDF,0
+1.5 Manfaat,Sub-bab,1,0,u.PDF,0
+Meningkatkan kesadaran diri (self-awareness) dan pemahaman mahasiswa,Paragraf Isi,0,0,u.PDF,0
+"terhadap dampak perilaku people pleasing, melalui metode simulasi",Paragraf Isi,0,0,u.PDF,0
+Menyediakan alat bantu edukasi mandiri yang inovatif dan efektif bagi,Paragraf Isi,0,0,u.PDF,0
+Menjadi dasar bagi penelitian selanjutnya dalam mengembangkan dan,Paragraf Isi,0,0,u.PDF,0
+2.1 Penelitian Terkait,Sub-bab,1,0,u.PDF,0
+Penelitian ini menganalisis dampak negatif perilaku people pleasing terhadap,Paragraf Isi,0,0,u.PDF,0
+harga diri mahasiswa S1 di Kota Makassar. Hasilnya menunjukkan pengaruh,Paragraf Isi,0,0,u.PDF,0
+"sebesar 13,4% terhadap penurunan self-esteem. Keterkaitannya adalah",Paragraf Isi,0,0,u.PDF,0
+"kesamaan tema sentral, yaitu dampak psikososial people pleasing pada",Paragraf Isi,0,0,u.PDF,0
+"mahasiswa. Perbedaannya, penelitian ini memberikan gambaran teoretis,",Paragraf Isi,0,0,u.PDF,0
+sementara penelitian ini memberikan solusi praktis berupa media simulasi.,Paragraf Isi,0,0,u.PDF,0
+menggunakan Ren'Py. Persamaannya adalah penggunaan engine Ren'Py dan,Paragraf Isi,0,0,u.PDF,0
+bahasa pemrograman Python sebagai basis pengembangan. Perbedaannya,Paragraf Isi,0,0,u.PDF,0
+terletak pada topik edukasi yang diangkat serta mekanik Resisted UI yang,Paragraf Isi,0,0,u.PDF,0
+Penelitian ini membahas efektivitas visual novel dalam mengubah perilaku,Paragraf Isi,0,0,u.PDF,0
+pengguna melalui media naratif. Keterkaitannya adalah penggunaan genre,Paragraf Isi,0,0,u.PDF,0
+"visual novel untuk menyampaikan pesan edukasi perilaku. Perbedaannya,",Paragraf Isi,0,0,u.PDF,0
+"penelitian Naratama menyasar siswa SMA dengan fokus etika digital,",Paragraf Isi,0,0,u.PDF,0
+sedangkan penelitian ini menyasar mahasiswa dengan fokus kesehatan mental.,Paragraf Isi,0,0,u.PDF,0
+Penelitian ini mengeksplorasi teknik kognitif untuk mengubah pola pikir,Paragraf Isi,0,0,u.PDF,0
+mahasiswa. Keterkaitannya adalah pencarian strategi intervensi untuk,Paragraf Isi,0,0,u.PDF,0
+"mengurangi perilaku people pleasing. Perbedaannya, penelitian Kusuma",Paragraf Isi,0,0,u.PDF,0
+"menggunakan studi pustaka, sedangkan penelitian ini mengimplementasikan",Paragraf Isi,0,0,u.PDF,0
+strategi tersebut ke dalam interaksi digital berbasis pilihan jawaban.,Paragraf Isi,0,0,u.PDF,0
+Penelitian ini berfokus pada pentingnya batasan diri (self-boundaries) dalam,Paragraf Isi,0,0,u.PDF,0
+mencegah perilaku people pleasing. Keterkaitannya adalah variabel self-,Paragraf Isi,0,0,u.PDF,0
+Penelitian ini membahas bagaimana friction (hambatan) yang disengaja dalam,Paragraf Isi,0,0,u.PDF,0
+interaksi game dapat menciptakan pengalaman emosional yang lebih dalam,Paragraf Isi,0,0,u.PDF,0
+bagi pemain. Hasilnya menunjukkan bahwa friction yang ditempatkan pada,Paragraf Isi,0,0,u.PDF,0
+momen-momen kritis justru meningkatkan keterlibatan emosional dan reflektif,Paragraf Isi,0,0,u.PDF,0
+pengguna. Penelitian ini menjadi rujukan utama konsep Resisted User,Paragraf Isi,0,0,u.PDF,0
+"Interface yang diterapkan dalam game “Iya.”, di mana hambatan berupa pop-",Paragraf Isi,0,0,u.PDF,0
+up konfirmasi sengaja dimunculkan untuk menyimulasikan dilema psikologis,Paragraf Isi,0,0,u.PDF,0
+Penelitian ini menguji hubungan antara gaya kelekatan (attachment style),Paragraf Isi,0,0,u.PDF,0
+dengan perilaku menyenangkan orang lain secara berlebihan pada mahasiswa,Paragraf Isi,0,0,u.PDF,0
+di Kota Kupang. Hasilnya menunjukkan bahwa 81% mahasiswa memiliki,Paragraf Isi,0,0,u.PDF,0
+kecenderungan people pleasing tingkat sedang hingga tinggi. Keterkaitan,Paragraf Isi,0,0,u.PDF,0
+dengan penelitian ini adalah penggunaan subjek mahasiswa dan data statistik,Paragraf Isi,0,0,u.PDF,0
+"yang memvalidasi urgensi permasalahan. Perbedaannya, penelitian Tanghana",Paragraf Isi,0,0,u.PDF,0
+"berfokus pada analisis psikologis murni, sedangkan penelitian ini berlanjut",Paragraf Isi,0,0,u.PDF,0
+Tabel 2-1 Ringkasan Penelitian,Caption,0,1,u.PDF,0
+2.2 People pleasing,Sub-bab,1,0,u.PDF,0
+People pleasing adalah kecenderungan kronis seseorang untuk selalu,Paragraf Isi,0,0,u.PDF,0
+mengutamakan kebutuhan orang lain di atas kebutuhan pribadinya guna menghindari,Paragraf Isi,0,0,u.PDF,0
+"konflik atau mendapatkan validasi sosial. Pada level yang lebih dalam, people pleasing",Paragraf Isi,0,0,u.PDF,0
+Gambar 2-1 People pleasing,Caption,0,1,u.PDF,0
+2.2.1 Definisi dan Karakteristik,Sub-sub-bab,1,0,u.PDF,0
+"Secara akademis, people pleasing didefinisikan sebagai kecenderungan untuk",Paragraf Isi,0,0,u.PDF,0
+"memprioritaskan kebutuhan dan tujuan orang lain di atas kebutuhan dan tujuan sendiri,",Paragraf Isi,0,0,u.PDF,0
+yang disertai dengan berbagai konsekuensi psikologis bagi individu yang,Paragraf Isi,0,0,u.PDF,0
+mengalaminya. Perilaku ini didorong oleh ketakutan akan penolakan (fear of,Paragraf Isi,0,0,u.PDF,0
+"rejection), kebutuhan akan persetujuan (need for approval), dan kecemasan terkait",Paragraf Isi,0,0,u.PDF,0
+"Berdasarkan penelitian Tanghana dkk. (2025), mahasiswa yang terindikasi",Paragraf Isi,0,0,u.PDF,0
+"people pleaser sering mengalami ambivalensi emosional, yaitu perasaan lega setelah",Paragraf Isi,0,0,u.PDF,0
+menurut orang lain namun diikuti dengan rasa menyesal dan marah pada diri sendiri.,Paragraf Isi,0,0,u.PDF,0
+Kondisi ini diperburuk oleh tekanan akademik dan tuntutan sosial yang tinggi di,Paragraf Isi,0,0,u.PDF,0
+2.2.2 Ciri-ciri People pleasing,Sub-sub-bab,1,0,u.PDF,0
+"Kusuma dkk. (2025) mengidentifikasi beberapa ciri-ciri utama people pleasing,",Paragraf Isi,0,0,u.PDF,0
+2.2.3 Self-boundaries sebagai Kunci Pencegahan,Sub-sub-bab,1,0,u.PDF,0
+"Zalika & Nisa (2024), dijelaskan bahwa penetapan self boundaries (batasan",Paragraf Isi,0,0,u.PDF,0
+"diri) merupakan kunci dalam mencegah perilaku people pleasing, karena dengan",Paragraf Isi,0,0,u.PDF,0
+"batasan yang jelas, individu dapat melindungi kesejahteraan mentalnya dan menjalin",Paragraf Isi,0,0,u.PDF,0
+2.2.4 People pleasing dalam Konteks Game,Sub-sub-bab,1,0,u.PDF,0
+"Dalam konteks game ini, karakter utama dirancang untuk merepresentasikan",Paragraf Isi,0,0,u.PDF,0
+seorang mahasiswa dengan kecenderungan people pleasing tingkat sedang. Setiap,Paragraf Isi,0,0,u.PDF,0
+pilihan yang diambil pemain akan memengaruhi tiga variabel psikologis: Tekanan,Paragraf Isi,0,0,u.PDF,0
+"Mental, Energi, dan Nilai Diri, yang secara kolektif menggambarkan dinamika internal",Paragraf Isi,0,0,u.PDF,0
+2.3 Burnout (Kelelahan Mental),Sub-bab,1,0,u.PDF,0
+"Burnout adalah kondisi kelelahan secara emosional, fisik, dan mental yang",Paragraf Isi,0,0,u.PDF,0
+"disebabkan oleh stres yang berkepanjangan dan tidak terkelola (Maslach et al., 2016;",Paragraf Isi,0,0,u.PDF,0
+"Schaufeli & Buunk, 2003). Dalam konteks mahasiswa, burnout sering terjadi akibat",Paragraf Isi,0,0,u.PDF,0
+"tekanan akademik dan beban sosial yang tidak seimbang (Maharani, 2025).",Paragraf Isi,0,0,u.PDF,0
+2.3.1 Tiga Dimensi Utama Burnout,Sub-sub-bab,1,0,u.PDF,0
+Maslach et al. (2016) mengidentifikasi tiga dimensi utama burnout:,Paragraf Isi,0,0,u.PDF,0
+"1. Emotional Exhaustion: Kelelahan emosional, perasaan terkuras dan habis.",Paragraf Isi,0,0,u.PDF,0
+2. Depersonalization: Sikap sinis dan menjauh dari pekerjaan atau orang lain.,Paragraf Isi,0,0,u.PDF,0
+3. Reduced Personal Accomplishment: Perasaan tidak kompeten dan tidak,Paragraf Isi,0,0,u.PDF,0
+"Dalam konteks people pleasing, dimensi emotional exhaustion menjadi yang",Paragraf Isi,0,0,u.PDF,0
+paling dominan karena individu terus-menerus mengorbankan energi emosionalnya,Paragraf Isi,0,0,u.PDF,0
+"2.3.2 Burnout dalam Game ""Iya.""",Sub-sub-bab,1,0,u.PDF,0
+"Berdasarkan data pra-survei yang dilakukan peneliti, 45,8% mahasiswa",Paragraf Isi,0,0,u.PDF,0
+"mengaku pernah merasa ""kosong"" atau kehilangan motivasi setelah memaksakan diri",Paragraf Isi,0,0,u.PDF,0
+"memenuhi ekspektasi lingkungan. Dalam game ""Iya."", burnout direpresentasikan",Paragraf Isi,0,0,u.PDF,0
+1. Sistem Tekanan Mental yang meningkat setiap kali pemain menerima,Paragraf Isi,0,0,u.PDF,0
+"2. Efek visual progresif (overlay merah, teks intrusive, getaran layar) yang",Paragraf Isi,0,0,u.PDF,0
+3. Adegan breakdown di perpustakaan ketika burnout counter mencapai 2 atau,Paragraf Isi,0,0,u.PDF,0
+4. Mini-game panic attack yang mensimulasikan episode kecemasan akut.,Paragraf Isi,0,0,u.PDF,0
+2.4 Self-Esteem (Harga Diri),Sub-bab,1,0,u.PDF,0
+Self-esteem adalah evaluasi subjektif individu terhadap nilai atau keberhargaan,Paragraf Isi,0,0,u.PDF,0
+"dirinya sendiri (Rosenberg, 1965; Coopersmith, 1967). Perilaku people pleasing",Paragraf Isi,0,0,u.PDF,0
+memiliki korelasi negatif yang kuat dengan self-esteem mahasiswa. Menurut Maharani,Paragraf Isi,0,0,u.PDF,0
+"(2025), semakin tinggi kecenderungan seseorang untuk menyenangkan orang lain",Paragraf Isi,0,0,u.PDF,0
+"secara berlebihan, maka akan semakin rendah tingkat harga diri yang dimilikinya",Paragraf Isi,0,0,u.PDF,0
+2.4.1 Self-Esteem dalam Game,Sub-sub-bab,1,0,u.PDF,0
+"Dalam game ini, variabel Nilai Diri berfungsi sebagai representasi selfesteem.",Paragraf Isi,0,0,u.PDF,0
+Nilai ini akan menurun ketika pemain mengecewakan orang lain (terutama saat,Paragraf Isi,0,0,u.PDF,0
+menolak permintaan) dan akan meningkat ketika pemain berhasil mempertahankan,Paragraf Isi,0,0,u.PDF,0
+2.5 Assertiveness (Perilaku Asertif),Sub-bab,1,0,u.PDF,0
+Assertiveness atau perilaku asertif adalah kemampuan untuk menyampaikan,Paragraf Isi,0,0,u.PDF,0
+"pendapat, perasaan, dan kebutuhan dengan tegas, jujur, dan langsung, namun tetap",Paragraf Isi,0,0,u.PDF,0
+"menghormati hak-hak orang lain (Rathus, 1973; Alberti & Emmons, 2017). Perilaku",Paragraf Isi,0,0,u.PDF,0
+asertif berada di antara perilaku pasif (tidak mampu mengatakan tidak) dan agresif,Paragraf Isi,0,0,u.PDF,0
+2.5.1 Assertiveness dan People pleasing,Sub-sub-bab,1,0,u.PDF,0
+Zalika & Nisa (2024) menekankan bahwa latihan asertif dan penetapan batasan,Paragraf Isi,0,0,u.PDF,0
+diri (self-boundaries) merupakan strategi efektif untuk mengurangi perilaku people,Paragraf Isi,0,0,u.PDF,0
+"pleasing. Dalam game ini, Skill Asertif menjadi mekanik utama yang menentukan",Paragraf Isi,0,0,u.PDF,0
+kemampuan karakter untuk menolak permintaan dan mencapai True Ending.,Paragraf Isi,0,0,u.PDF,0
+2.6 Visual Novel,Sub-bab,1,0,u.PDF,0
+Visual novel adalah genre permainan video yang berfokus pada penyampaian,Paragraf Isi,0,0,u.PDF,0
+"cerita melalui teks, gambar statis (sprite dan latar), serta musik latar yang mendukung",Paragraf Isi,0,0,u.PDF,0
+Gambar 2-2 Contoh Visual Novel dennen14.itch.io/boxes-blank-canvas,Caption,0,1,u.PDF,0
+2.6.1 Karakteristik Visual Novel,Sub-sub-bab,1,0,u.PDF,0
+"Menurut Marudin dkk. (2024), keunggulan utama dari visual novel adalah",Paragraf Isi,0,0,u.PDF,0
+kemampuannya sebagai media pembelajaran interaktif yang memungkinkan pengguna,Paragraf Isi,0,0,u.PDF,0
+untuk terlibat langsung dalam alur cerita melalui pengambilan keputusan (branching,Paragraf Isi,0,0,u.PDF,0
+narrative). Naratama dkk. (2023) juga menegaskan bahwa game visual novel dapat,Paragraf Isi,0,0,u.PDF,0
+"menjadi media edukasi yang efektif karena sifatnya yang naratif dan interaktif,",Paragraf Isi,0,0,u.PDF,0
+sehingga pesan yang disampaikan lebih mudah dipahami dan diingat oleh pemain.,Paragraf Isi,0,0,u.PDF,0
+2.6.2 Visual Novel sebagai Media Simulasi Psikologis,Sub-sub-bab,1,0,u.PDF,0
+Penelitian menunjukkan bahwa visual novel efektif sebagai media edukasi,Paragraf Isi,0,0,u.PDF,0
+"kesehatan mental, dengan temuan bahwa game visual novel merupakan alternatif",Paragraf Isi,0,0,u.PDF,0
+efektif dibandingkan materi edukasi tradisional untuk edukasi gangguan kecemasan.,Paragraf Isi,0,0,u.PDF,0
+Karakteristik-karakteristik inilah yang menjadikan visual novel sebagai media yang,Paragraf Isi,0,0,u.PDF,0
+sangat tepat untuk mensimulasikan dilema psikologis people pleasing.,Paragraf Isi,0,0,u.PDF,0
+2.7 Ren'Py Visual Novel Engine,Sub-bab,1,0,u.PDF,0
+Ren'Py adalah game engine berbasis bahasa pemrograman Python yang,Paragraf Isi,0,0,u.PDF,0
+"dirancang khusus untuk membuat game visual novel (Ren'Py Development Team,",Paragraf Isi,0,0,u.PDF,0
+2024). Engine ini menyediakan lingkungan pengembangan yang fleksibel melalui,Paragraf Isi,0,0,u.PDF,0
+Screen Language yang memungkinkan pengembang memodifikasi antarmuka secara,Paragraf Isi,0,0,u.PDF,0
+Gambar 2-3 Logo Ren'Py,Caption,0,1,u.PDF,0
+2.7.1 Kelebihan Ren'Py,Sub-sub-bab,1,0,u.PDF,0
+Kelebihan yang dimanfaatkan dalam pengembangan game ini antara lain:,Paragraf Isi,0,0,u.PDF,0
+1. Dukungan penuh terhadap logika Python untuk mengelola variabel psikologis,Paragraf Isi,0,0,u.PDF,0
+2. Sistem persistent data untuk menyimpan pencapaian (achievement) meskipun,Paragraf Isi,0,0,u.PDF,0
+3. Kemampuan memutar audio (musik dan efek suara) dengan kontrol volume,Paragraf Isi,0,0,u.PDF,0
+"4. Transformasi dan animasi untuk efek visual seperti glitch, getaran layar, dan",Paragraf Isi,0,0,u.PDF,0
+5. Sistem QTE (Quick Time Event) melalui screen timer dan variabel.,Paragraf Isi,0,0,u.PDF,0
+2.8 Resisted User Interface sebagai Mekanik Game,Sub-bab,1,0,u.PDF,0
+Resisted User Interface (juga dikenal sebagai Friction UI) adalah konsep dalam,Paragraf Isi,0,0,u.PDF,0
+Interaksi Manusia dan Komputer (IMK) yang secara sengaja menambahkan hambatan,Paragraf Isi,0,0,u.PDF,0
+"atau friction pada elemen antarmuka (Sutopo & Pamungkas, 2022). Jika antarmuka",Paragraf Isi,0,0,u.PDF,0
+"konvensional bertujuan untuk mempermudah navigasi pengguna (Norman, 2013),",Paragraf Isi,0,0,u.PDF,0
+Resisted UI justru memberikan beban visual atau fisik untuk menyimulasikan tekanan,Paragraf Isi,0,0,u.PDF,0
+2.8.1 Definisi Friction UI,Sub-sub-bab,1,0,u.PDF,0
+Friction dalam pengalaman pengguna merujuk pada segala aspek antarmuka,Paragraf Isi,0,0,u.PDF,0
+"atau interaksi yang memperlambat, memperumit, atau menciptakan resistensi dalam",Paragraf Isi,0,0,u.PDF,0
+perjalanan pengguna menuju tujuan mereka. Friction dapat bermanifestasi dalam,Paragraf Isi,0,0,u.PDF,0
+"berbagai bentuk, termasuk interaction friction yaitu semua aspek antarmuka pengguna",Paragraf Isi,0,0,u.PDF,0
+"2.8.2 Implementasi Resisted UI dalam Game ""Iya.""",Sub-sub-bab,1,0,u.PDF,0
+"Dalam penelitian ini, Resisted UI diimplementasikan sebagai bagian dari",Paragraf Isi,0,0,u.PDF,0
+"Setelah pemain memilih suatu opsi, sistem menampilkan pop-up konfirmasi",Paragraf Isi,0,0,u.PDF,0
+yang mempertanyakan kembali keputusan tersebut dengan kalimat yang,Paragraf Isi,0,0,u.PDF,0
+"Saat panic attack, pemain harus mengklik tombol ""TARIK NAPAS"" sebanyak",Paragraf Isi,0,0,u.PDF,0
+8 kali dalam batas waktu 5 detik. Mekanisme ini merepresentasikan upaya fisik,Paragraf Isi,0,0,u.PDF,0
+Intensitas efek visual ditingkatkan secara bertahap sesuai dengan tingkat,Paragraf Isi,0,0,u.PDF,0
+"tekanan mental pemain: overlay merah tipis pada stres ≥60%, overlay merah",Paragraf Isi,0,0,u.PDF,0
+"tebal dan teks intrusive pada stres ≥80%, serta overlay merah pekat dan getaran",Paragraf Isi,0,0,u.PDF,0
+Notifikasi muncul sebagai pop-up di tengah layar yang memblokir akses ke,Paragraf Isi,0,0,u.PDF,0
+"antarmuka lain (modal). Pemain harus menutupnya sebelum melanjutkan,",Paragraf Isi,0,0,u.PDF,0
+Skill Asertif adalah representasi numerik dari kemampuan karakter untuk,Paragraf Isi,0,0,u.PDF,0
+"berkata ""tidak"" secara tegas namun tetap hormat. Skill ini meningkat melalui",Paragraf Isi,0,0,u.PDF,0
+2.9 User Experience Questionnaire (UEQ),Sub-bab,1,0,u.PDF,0
+User Experience Questionnaire (UEQ) adalah instrumen standar yang,Paragraf Isi,0,0,u.PDF,0
+dikembangkan untuk mengukur pengalaman pengguna (user experience) secara,Paragraf Isi,0,0,u.PDF,0
+"komprehensif terhadap suatu produk interaktif, mencakup baik aspek kegunaan",Paragraf Isi,0,0,u.PDF,0
+(pragmatic quality) maupun aspek pengalaman emosional dan kesenangan (hedonic,Paragraf Isi,0,0,u.PDF,0
+"quality) (Laugwitz, Held, & Schrepp, 2008). Berbeda dengan instrumen usability",Paragraf Isi,0,0,u.PDF,0
+konvensional seperti System Usability Scale (SUS) yang berfokus pada efisiensi dan,Paragraf Isi,0,0,u.PDF,0
+"kemudahan penggunaan semata, UEQ dirancang untuk menangkap pengalaman yang",Paragraf Isi,0,0,u.PDF,0
+"lebih menyeluruh, termasuk sejauh mana suatu produk terasa menarik, merangsang,",Paragraf Isi,0,0,u.PDF,0
+dan inovatif bagi penggunanya. Karakteristik ini menjadikan UEQ instrumen yang,Paragraf Isi,0,0,u.PDF,0
+"relevan untuk mengevaluasi produk multimedia interaktif seperti game, yang",Paragraf Isi,0,0,u.PDF,0
+"tujuannya tidak semata efisiensi tugas, melainkan juga kualitas pengalaman dan",Paragraf Isi,0,0,u.PDF,0
+2.9.1 Enam Dimensi UEQ,Sub-sub-bab,1,0,u.PDF,0
+UEQ terdiri dari 26 item pernyataan berpasangan (semantic differential) yang,Paragraf Isi,0,0,u.PDF,0
+Kesan keseluruhan pengguna terhadap produk—apakah produk disukai atau,Paragraf Isi,0,0,u.PDF,0
+tidak disukai secara umum. Dimensi ini bersifat murni valensi (perasaan suka/tidak,Paragraf Isi,0,0,u.PDF,0
+Sejauh mana produk mudah dipahami dan dipelajari penggunaannya tanpa,Paragraf Isi,0,0,u.PDF,0
+Sejauh mana pengguna dapat menyelesaikan tugas atau berinteraksi dengan,Paragraf Isi,0,0,u.PDF,0
+"Sejauh mana pengguna merasa memiliki kendali atas interaksi dengan produk,",Paragraf Isi,0,0,u.PDF,0
+Sejauh mana penggunaan produk terasa menarik dan memotivasi secara,Paragraf Isi,0,0,u.PDF,0
+"Sejauh mana produk dirasakan inovatif dan kreatif, serta mampu menarik",Paragraf Isi,0,0,u.PDF,0
+"Dimensi Perspicuity, Efficiency, dan Dependability tergolong sebagai",Paragraf Isi,0,0,u.PDF,0
+"pragmatic quality (berorientasi pada tugas), sedangkan Stimulation dan Novelty",Paragraf Isi,0,0,u.PDF,0
+"tergolong sebagai hedonic quality (berorientasi pada pengalaman), sementara",Paragraf Isi,0,0,u.PDF,0
+Attractiveness merupakan dimensi valensi murni yang dipengaruhi oleh kedua kualitas,Paragraf Isi,0,0,u.PDF,0
+Setiap item UEQ dinilai menggunakan skala semantic differential tujuh poin,Paragraf Isi,0,0,u.PDF,0
+"dengan rentang -3 (sangat negatif) hingga +3 (sangat positif), di mana responden",Paragraf Isi,0,0,u.PDF,0
+memilih posisi di antara dua kata sifat yang berlawanan makna (misalnya,Paragraf Isi,0,0,u.PDF,0
+"""membosankan -- merangsang"" atau ""rumit -- sederhana""). Hasil pengukuran",Paragraf Isi,0,0,u.PDF,0
+kemudian dapat dibandingkan dengan benchmark dataset UEQ yang berisi hasil,Paragraf Isi,0,0,u.PDF,0
+"evaluasi ratusan produk software lain, menghasilkan kategori interpretasi: Excellent,",Paragraf Isi,0,0,u.PDF,0
+"Good, Above Average, Below Average, atau Bad untuk setiap dimensi (Schrepp,",Paragraf Isi,0,0,u.PDF,0
+2.9.2 UEQ Dalam Konteks “Iya.”,Sub-sub-bab,1,0,u.PDF,0
+"Dalam penelitian ini, UEQ digunakan untuk mengevaluasi pengalaman",Paragraf Isi,0,0,u.PDF,0
+"pengguna terhadap game ""Iya."" secara menyeluruh, menggantikan pendekatan skala",Paragraf Isi,0,0,u.PDF,0
+"Likert konvensional yang hanya menilai aspek per fitur secara terpisah (visual, audio,",Paragraf Isi,0,0,u.PDF,0
+"narasi, mekanik). Pemilihan UEQ didasarkan pada karakteristik game ini yang tidak",Paragraf Isi,0,0,u.PDF,0
+"hanya menuntut kemudahan penggunaan (pragmatic quality), tetapi juga bertumpu",Paragraf Isi,0,0,u.PDF,0
+pada kekuatan pengalaman emosional dan naratif (hedonic quality) sebagai media,Paragraf Isi,0,0,u.PDF,0
+simulasi psikologis. Dimensi Stimulation dan Novelty menjadi sangat relevan untuk,Paragraf Isi,0,0,u.PDF,0
+mengukur sejauh mana mekanik Resisted User Interface dan narasi people pleasing,Paragraf Isi,0,0,u.PDF,0
+"berhasil menciptakan keterlibatan emosional yang bermakna bagi pemain, sesuatu",Paragraf Isi,0,0,u.PDF,0
+yang tidak dapat ditangkap oleh instrumen usability konvensional.,Paragraf Isi,0,0,u.PDF,0
+2.10 Multimedia Development Life Cycle (MDLC),Sub-bab,1,0,u.PDF,0
+Metodologi Multimedia Development Life Cycle (MDLC) yang dikemukakan,Paragraf Isi,0,0,u.PDF,0
+oleh Luther (1994) dan diadaptasi oleh Binanto (2010) merupakan pendekatan,Paragraf Isi,0,0,u.PDF,0
+Gambar 2-4 MDLC www.researchgate.net,Caption,0,1,u.PDF,0
+2.10.1 Enam Tahap MDLC,Sub-sub-bab,1,0,u.PDF,0
+"Tahap ini menentukan tujuan, sasaran pengguna, dan spesifikasi umum produk",Paragraf Isi,0,0,u.PDF,0
+"multimedia. Dalam penelitian ini, tujuan ditetapkan sebagai menghasilkan",Paragraf Isi,0,0,u.PDF,0
+game visual novel sebagai media simulasi tekanan psikologis people pleasing,Paragraf Isi,0,0,u.PDF,0
+untuk mahasiswa aktif berusia 18-25 tahun dengan spesifikasi game PC,Paragraf Isi,0,0,u.PDF,0
+"(Windows), durasi 5-10 menit per playthrough, dan 3 multiple endings.",Paragraf Isi,0,0,u.PDF,0
+"Tahap ini mencakup perancangan narrative design, flowchart alur cerita,",Paragraf Isi,0,0,u.PDF,0
+"wireframe antarmuka, dan storyboard. Hasil perancangan meliputi struktur tiga",Paragraf Isi,0,0,u.PDF,0
+"babak (ACT I, II, III) dengan klimaks dan final, sistem branching choice",Paragraf Isi,0,0,u.PDF,0
+"dengan 3 kemungkinan akhir, perancangan mekanik Resisted UI pada elemen",Paragraf Isi,0,0,u.PDF,0
+"interaksi kritis, serta perancangan aset visual: latar, sprite, dan CG.",Paragraf Isi,0,0,u.PDF,0
+"diperlukan: 7 latar, 14 sprite karakter, 3 CG (cutscene), serta overlay efek; 4",Paragraf Isi,0,0,u.PDF,0
+musik latar dan 8 efek suara; template GUI Dark Elegance yang dimodifikasi;,Paragraf Isi,0,0,u.PDF,0
+Ren'Py. Semua aset diintegrasikan dan seluruh mekanisme game (sistem,Paragraf Isi,0,0,u.PDF,0
+"variabel, branching, Resisted UI, achievement, QTE, Jurnal Buku) ditulis",Paragraf Isi,0,0,u.PDF,0
+Tahap ini melakukan pengujian fungsionalitas dan efektivitas game. Pengujian,Paragraf Isi,0,0,u.PDF,0
+mencakup Alpha Testing yang dilakukan oleh peneliti sendiri untuk,Paragraf Isi,0,0,u.PDF,0
+"memastikan tidak ada error sintaks dan bug logika, serta Beta Testing yang",Paragraf Isi,0,0,u.PDF,0
+akan dilakukan kepada responden mahasiswa untuk mengukur pemahaman,Paragraf Isi,0,0,u.PDF,0
+Tahap akhir adalah pendistribusian produk. Game dikemas dalam format,Paragraf Isi,0,0,u.PDF,0
+executable (.exe) untuk platform Windows dan akan diunggah ke platform,Paragraf Isi,0,0,u.PDF,0
+2.11 Teknik Pernapasan 4-7-8,Sub-bab,1,0,u.PDF,0
+Teknik pernapasan 4-7-8 dipopulerkan oleh Dr. Andrew Weil (2016) sebagai,Paragraf Isi,0,0,u.PDF,0
+"metode sederhana untuk mengurangi kecemasan, mengelola stres, dan membantu",Paragraf Isi,0,0,u.PDF,0
+2.11.1 Implementasi dalam Game,Sub-sub-bab,1,0,u.PDF,0
+"Dalam game ini, teknik 4-7-8 diintegrasikan ke dalam mini-game panic attack.",Paragraf Isi,0,0,u.PDF,0
+"Setelah pemain berhasil mengklik tombol sebanyak 8 kali, karakter utama dalam game",Paragraf Isi,0,0,u.PDF,0
+akan melakukan latihan pernapasan dengan panduan teks. Hal ini bertujuan untuk,Paragraf Isi,0,0,u.PDF,0
+mengedukasi pemain tentang teknik menenangkan diri yang dapat diterapkan dalam,Paragraf Isi,0,0,u.PDF,0
+3.1 Tempat dan Waktu Penelitian,Sub-bab,1,0,u.PDF,0
+Penelitian dan uji coba aplikasi ini dilaksanakan di lingkungan Universitas Sam,Paragraf Isi,0,0,u.PDF,0
+3.2 Alat dan Bahan,Sub-bab,1,0,u.PDF,0
+3.2.1 Spesifikasi Perangkat Keras,Sub-sub-bab,1,0,u.PDF,0
+Tabel 3-1 Spesifikasi Perangkat Keras,Caption,0,1,u.PDF,0
+3.2.2 Spesifikasi Perangkat Lunak,Sub-sub-bab,1,0,u.PDF,0
+Tabel 3-2 Spesifikasi Perangkat Lunak,Caption,0,1,u.PDF,0
+3.3 Instrumen Penelitian,Sub-bab,1,0,u.PDF,0
+3.3.1 Validasi Ahli,Sub-sub-bab,1,0,u.PDF,0
+Instrumen ini digunakan untuk memvalidasi konten game dan kuesioner oleh,Paragraf Isi,0,0,u.PDF,0
+"b. Isi: Kesesuaian pertanyaan dan konten game dengan konsep people pleasing,",Paragraf Isi,0,0,u.PDF,0
+d. Kelayakan: Apakah instrumen dan game layak digunakan sebagai media,Paragraf Isi,0,0,u.PDF,0
+3.3.2 Kuesioner Mahasiswa,Sub-sub-bab,1,0,u.PDF,0
+"Kuesioner evaluasi digunakan untuk mengukur pengalaman, pemahaman, dan",Paragraf Isi,0,0,u.PDF,0
+"dampak game terhadap responden. Kuesioner terdiri dari empat bagian, ditambah",Paragraf Isi,0,0,u.PDF,0
+"a. Bagian A – Informasi Responden (5 pertanyaan): Nama (opsional), jenis",Paragraf Isi,0,0,u.PDF,0
+b. Bagian B – Pengalaman People pleasing Sebelum Game (5 pertanyaan):,Paragraf Isi,0,0,u.PDF,0
+"Mengukur kecenderungan people pleasing responden sebelum bermain,",Paragraf Isi,0,0,u.PDF,0
+"menggunakan skala Likert 1–5 (STS = Sangat Tidak Setuju, SS = Sangat",Paragraf Isi,0,0,u.PDF,0
+c. Bagian C — Pre-test Pemahaman Kognitif (5 soal pilihan ganda): Mengukur,Paragraf Isi,0,0,u.PDF,0
+"tingkat pengetahuan dasar responden secara objektif sebelum bermain game,",Paragraf Isi,0,0,u.PDF,0
+"mencakup definisi people pleasing, dimensi burnout, self-boundaries, sikap",Paragraf Isi,0,0,u.PDF,0
+d. Bagian D — Post-test Pemahaman Kognitif (5 soal identik dengan Pre-test):,Paragraf Isi,0,0,u.PDF,0
+"Diisi kembali oleh responden yang sama setelah bermain game, untuk",Paragraf Isi,0,0,u.PDF,0
+Bagian A-D disebarkan kepada 27 responden dalam satu sesi pengisian,Paragraf Isi,0,0,u.PDF,0
+"berkelanjutan. Terpisah dari itu, evaluasi user experience menggunakan User",Paragraf Isi,0,0,u.PDF,0
+"Experience Questionnaire (UEQ) (26 item, 6 dimensi, skala 1 s/d 7) disebarkan kepada",Paragraf Isi,0,0,u.PDF,0
+4.1 Hasil Pra-Survey,Sub-bab,1,0,u.PDF,0
+"Pra-survey dilakukan terhadap 24 mahasiswa, dengan 23 di antaranya berasal",Paragraf Isi,0,0,u.PDF,0
+dari Universitas Sam Ratulangi (UNSRAT) dan 1 dari IAIN. Data demografi,Paragraf Isi,0,0,u.PDF,0
+4.1.1 Karakteristik Responden,Sub-sub-bab,1,0,u.PDF,0
+Tabel 4-1 Karakteristik Responden Pra-Survei,Caption,0,1,u.PDF,0
+Mayoritas responden adalah mahasiswa angkatan 2022 (75%) dan berjenis kelamin,Paragraf Isi,0,0,u.PDF,0
+"laki-laki (62,5%). Data ini menunjukkan bahwa responden didominasi oleh",Paragraf Isi,0,0,u.PDF,0
+"mahasiswa yang berada di pertengahan masa studi, fase di mana tekanan akademik",Paragraf Isi,0,0,u.PDF,0
+4.1.2 Temuan Utama,Sub-sub-bab,1,0,u.PDF,0
+Tabel 4-2 Temuan Utama Pra-Survei,Caption,0,1,u.PDF,0
+"Data di atas menunjukkan bahwa lebih dari separuh responden (54,17%) merasa",Paragraf Isi,0,0,u.PDF,0
+"cemas atau bersalah saat harus menolak permintaan, dan persentase yang sama",Paragraf Isi,0,0,u.PDF,0
+"(54,17%) pernah merasa “kosong” atau kehilangan motivasi setelah terlalu banyak",Paragraf Isi,0,0,u.PDF,0
+"membantu orang lain. Gejala fisik juga muncul: 29,17% mengalami kelelahan luar",Paragraf Isi,0,0,u.PDF,0
+"biasa, 20,83% sakit kepala atau pusing, dan 16,67% gangguan tidur. Temuan ini",Paragraf Isi,0,0,u.PDF,0
+"mengonfirmasi bahwa people pleasing bukan sekadar kebiasaan sosial, melainkan",Paragraf Isi,0,0,u.PDF,0
+"Yang paling signifikan, 91,67% responden menyatakan membutuhkan media",Paragraf Isi,0,0,u.PDF,0
+simulasi interaktif untuk belajar menetapkan batasan diri (self-boundary) dan,Paragraf Isi,0,0,u.PDF,0
+mengenali risiko kelelahan mental. Angka ini menjadi landasan kuat bagi,Paragraf Isi,0,0,u.PDF,0
+pengembangan game “Iya.” sebagai jawaban atas kebutuhan tersebut.,Paragraf Isi,0,0,u.PDF,0
+4.1.3 Kecenderungan Perilaku People pleasing,Sub-sub-bab,1,0,u.PDF,0
+"Untuk memahami lebih dalam kecenderungan people pleasing responden,",Paragraf Isi,0,0,u.PDF,0
+disajikan distribusi frekuensi dan rata-rata dari lima pertanyaan skala Likert (1–5).,Paragraf Isi,0,0,u.PDF,0
+Data ini memberikan gambaran kuantitatif tentang pola pikir dan perilaku responden.,Paragraf Isi,0,0,u.PDF,0
+Tabel 4-3 Distribusi Jawaban Pertanyaan Skala Likert,Caption,0,1,u.PDF,0
+"1. Kesulitan Menolak (3,46). Responden cukup kesulitan menolak permintaan,",Paragraf Isi,0,0,u.PDF,0
+dengan 7 orang memilih skala 5 (sangat sulit) dan 5 orang memilih skala 4.,Paragraf Isi,0,0,u.PDF,0
+"ketidakmampuan berkata “tidak” bukanlah kasus yang jarang, melainkan",Paragraf Isi,0,0,u.PDF,0
+"2. Rasa Bersalah Saat Menolak (3,67). Skor rata-rata tertinggi kedua ini",Paragraf Isi,0,0,u.PDF,0
+mengindikasikan bahwa kecemasan dan rasa bersalah merupakan faktor,Paragraf Isi,0,0,u.PDF,0
+"emosional yang kuat. Tidak ada responden yang memilih skala 2, artinya",Paragraf Isi,0,0,u.PDF,0
+hampir semua responden mengalami intensitas tertentu dari rasa bersalah ini.,Paragraf Isi,0,0,u.PDF,0
+"3. Menghindari Perdebatan (3,29). Responden cukup cenderung mengiyakan",Paragraf Isi,0,0,u.PDF,0
+pendapat orang lain hanya demi harmoni sosial. Skor ini sedikit lebih rendah,Paragraf Isi,0,0,u.PDF,0
+"dari dua indikator sebelumnya, tetapi tetap berada di atas titik tengah (3,0).",Paragraf Isi,0,0,u.PDF,0
+"4. Ambivalensi Emosional (3,25). Rasa lega setelah menolong bercampur dengan",Paragraf Isi,0,0,u.PDF,0
+penyesalan karena mengabaikan diri sendiri dialami oleh mayoritas responden.,Paragraf Isi,0,0,u.PDF,0
+Sebanyak 8 orang memilih skala 4 dan 3 orang memilih skala 5. Hal ini,Paragraf Isi,0,0,u.PDF,0
+"5. Tekanan Ekspektasi (3,79). Skor tertinggi dari seluruh pertanyaan skala.",Paragraf Isi,0,0,u.PDF,0
+Sebanyak 11 responden memilih skala 4 dan 5 responden memilih skala 5. Ini,Paragraf Isi,0,0,u.PDF,0
+membuktikan bahwa tekanan dari ekspektasi orang lain merupakan beban,Paragraf Isi,0,0,u.PDF,0
+"Secara keseluruhan, pola jawaban menunjukkan bahwa responden memiliki",Paragraf Isi,0,0,u.PDF,0
+"kecenderungan people pleasing yang cukup tinggi, disertai dampak emosional berupa",Paragraf Isi,0,0,u.PDF,0
+"kecemasan, rasa bersalah, dan ambivalensi. Hal ini memperkuat urgensi",Paragraf Isi,0,0,u.PDF,0
+pengembangan media yang dapat membantu mahasiswa mengenali dan mengelola,Paragraf Isi,0,0,u.PDF,0
+4.1.4 Visualisasi Data Pra-Survey,Sub-sub-bab,1,0,u.PDF,0
+"Melengkapi uraian kuantitatif di atas, visualisasi data berikut disajikan untuk",Paragraf Isi,0,0,u.PDF,0
+memberikan perspektif yang lebih menyeluruh terhadap hasil pra-survey. Ketiga,Paragraf Isi,0,0,u.PDF,0
+diagram yang ditampilkan berfokus pada tiga isu sentral: dampak mental akibat terlalu,Paragraf Isi,0,0,u.PDF,0
+"banyak membantu, tingkat stres akibat ekspektasi sosial, dan kebutuhan mendesak",Paragraf Isi,0,0,u.PDF,0
+"akan media simulasi interaktif. Dengan visualisasi ini, diharapkan pembaca dapat",Paragraf Isi,0,0,u.PDF,0
+menangkap urgensi permasalahan secara lebih gamblang dan meyakinkan.,Paragraf Isi,0,0,u.PDF,0
+Gambar 4-1 Diagram Dampak Mental Akibat Terlalu Banyak Membantu,Caption,0,1,u.PDF,0
+"Diagram di atas menunjukkan bahwa 54,2% responden (13 dari 24) pernah",Paragraf Isi,0,0,u.PDF,0
+merasa “kosong” atau kehilangan motivasi setelah terlalu banyak membantu orang,Paragraf Isi,0,0,u.PDF,0
+"lain. Kondisi ini bukan sekadar kelelahan biasa, melainkan merupakan gejala awal dari",Paragraf Isi,0,0,u.PDF,0
+"emotional exhaustion, yang oleh Maslach et al. (2016) diidentifikasi sebagai dimensi",Paragraf Isi,0,0,u.PDF,0
+utama dari burnout. Temuan ini menjadi bukti konkret bahwa kebiasaan,Paragraf Isi,0,0,u.PDF,0
+mengutamakan kepentingan orang lain secara berlebihan telah menguras sumber daya,Paragraf Isi,0,0,u.PDF,0
+"mental mahasiswa. Jika tidak diintervensi, kondisi ini berpotensi berkembang menjadi",Paragraf Isi,0,0,u.PDF,0
+burnout yang lebih parah dan berdampak pada penurunan performa akademik.,Paragraf Isi,0,0,u.PDF,0
+Gambar 4-2 Diagram Tingkat Stres Akibat Ekspektasi Orang Lain,Caption,0,1,u.PDF,0
+"Diagram batang di atas menunjukkan bahwa 16 dari 24 responden (66,7%)",Paragraf Isi,0,0,u.PDF,0
+"berada pada skala 4 dan 5, menandakan bahwa mayoritas mahasiswa sering hingga",Paragraf Isi,0,0,u.PDF,0
+sangat sering merasa tertekan oleh ekspektasi orang lain. Ini adalah bukti kuat bahwa,Paragraf Isi,0,0,u.PDF,0
+"tekanan sosial bukanlah isu pinggiran, melainkan bagian nyata dan dominan dari",Paragraf Isi,0,0,u.PDF,0
+"kehidupan mahasiswa. Ekspektasi dari teman, dosen, organisasi, dan keluarga",Paragraf Isi,0,0,u.PDF,0
+menciptakan beban psikologis yang terus-menerus. Temuan ini juga menjelaskan,Paragraf Isi,0,0,u.PDF,0
+mengapa people-pleasing bisa bertahan: mahasiswa merasa tidak punya pilihan selain,Paragraf Isi,0,0,u.PDF,0
+Gambar 4-3 Diagram Kebutuhan Media Simulasi,Caption,0,1,u.PDF,0
+Diagram ini memberikan validasi eksternal terkuat bagi pengembangan game,Paragraf Isi,0,0,u.PDF,0
+"""Iya."" Hampir seluruh responden, yaitu 91,7% (22 dari 24 mahasiswa), menyatakan",Paragraf Isi,0,0,u.PDF,0
+membutuhkan media simulasi interaktif untuk belajar menetapkan batasan diri (self-,Paragraf Isi,0,0,u.PDF,0
+boundary) dan mengenali risiko kelelahan mental. Angka ini sangat tinggi dan secara,Paragraf Isi,0,0,u.PDF,0
+statistik signifikan. Ini menandakan bahwa mahasiswa tidak hanya menyadari,Paragraf Isi,0,0,u.PDF,0
+"kelemahan mereka dalam menjaga batasan pribadi, tetapi juga secara aktif",Paragraf Isi,0,0,u.PDF,0
+"menginginkan solusi yang inovatif, interaktif, dan aman untuk melatih kemampuan",Paragraf Isi,0,0,u.PDF,0
+"asertif mereka. Game ""Iya."" hadir sebagai jawaban langsung atas kebutuhan mendesak",Paragraf Isi,0,0,u.PDF,0
+4.1.5 Kesimpulan Pra-Survey,Sub-sub-bab,1,0,u.PDF,0
+"1. Mahasiswa mengalami kecenderungan people pleasing yang nyata, ditandai",Paragraf Isi,0,0,u.PDF,0
+"dengan kesulitan menolak, rasa bersalah, dan ambivalensi emosional.",Paragraf Isi,0,0,u.PDF,0
+2. Kecenderungan ini telah berdampak pada kesehatan mental (kehilangan,Paragraf Isi,0,0,u.PDF,0
+"motivasi, stres karena ekspektasi) dan fisik (kelelahan, sakit kepala, gangguan",Paragraf Isi,0,0,u.PDF,0
+"3. Terdapat kebutuhan yang sangat tinggi (91,67%) akan media simulasi interaktif",Paragraf Isi,0,0,u.PDF,0
+Temuan-temuan ini menjadi justifikasi yang kokoh bagi pengembangan game,Paragraf Isi,0,0,u.PDF,0
+“Iya.” serta menjadi tolok ukur awal yang akan dibandingkan dengan hasil evaluasi,Paragraf Isi,0,0,u.PDF,0
+4.2 Hasil Penerapan Metodologi Pengembangan (MDLC),Sub-bab,1,0,u.PDF,0
+Metodologi yang digunakan adalah Multimedia Development Life Cycle,Paragraf Isi,0,0,u.PDF,0
+"(MDLC)). Metode ini terdiri dari enam tahap: Concept, Design, Material Collecting,",Paragraf Isi,0,0,u.PDF,0
+"Assembly, Testing, dan Distribution. Pendekatan MDLC dipilih karena cocok untuk",Paragraf Isi,0,0,u.PDF,0
+"pengembangan produk multimedia interaktif dengan komponen visual, audio, dan",Paragraf Isi,0,0,u.PDF,0
+"naratif yang kompleks, serta memungkinkan iterasi di setiap tahapnya.",Paragraf Isi,0,0,u.PDF,0
+Gambar 4-4 Bagan Metodologi MDLC,Caption,0,1,u.PDF,0
+4.2.1 Concept (Konsep),Sub-sub-bab,1,0,u.PDF,0
+Tahap konsep merupakan fondasi awal yang menentukan arah dan tujuan,Paragraf Isi,0,0,u.PDF,0
+pengembangan. Berdasarkan hasil pra-survei terhadap 24 mahasiswa dan studi,Paragraf Isi,0,0,u.PDF,0
+"literatur dari enam penelitian terkait, ditetapkan spesifikasi produk sebagai berikut:",Paragraf Isi,0,0,u.PDF,0
+1. Tujuan: Membuat game visual novel sebagai media simulasi tekanan,Paragraf Isi,0,0,u.PDF,0
+"psikologis people pleasing yang edukatif, interaktif, dan reflektif.",Paragraf Isi,0,0,u.PDF,0
+2. Target Pengguna: Mahasiswa yangm emiliki kecenderungan people pleasing,Paragraf Isi,0,0,u.PDF,0
+"6. Ending: 3 multiple endings (Worst, Bad, True) yang bergantung pada pilihan",Paragraf Isi,0,0,u.PDF,0
+"7. Fitur Unggulan: Sistem konfirmasi dua tahap (Resisted UI), QTE panic attack,",Paragraf Isi,0,0,u.PDF,0
+"efek visual progresif, jurnal refleksi interaktif, dan sistem pencapaian",Paragraf Isi,0,0,u.PDF,0
+4.2.2 Design (Perancangan),Sub-sub-bab,1,0,u.PDF,0
+Tahap perancangan menghasilkan cetak biru permainan yang mencakup,Paragraf Isi,0,0,u.PDF,0
+"flowchart alur cerita, flowchart mekanik khusus, storyboard, wireframe, dan desain",Paragraf Isi,0,0,u.PDF,0
+sistem variabel. Semua diagram ini menjadi acuan utama dalam implementasi.,Paragraf Isi,0,0,u.PDF,0
+Flowchart alur utama (Gambar 3.2) menggambarkan perjalanan pemain dari,Paragraf Isi,0,0,u.PDF,0
+awal hingga ketiga ending. Setiap percabangan dilengkapi dengan perubahan,Paragraf Isi,0,0,u.PDF,0
+variabel psikologis yang terjadi secara real-time. Diagram ini menunjukkan,Paragraf Isi,0,0,u.PDF,0
+bahwa keputusan akhir untuk menolak atau menerima jabatan Ketua Pelaksana,Paragraf Isi,0,0,u.PDF,0
+"tidak dibatasi oleh nilai Skill Asertif minimum, pemain selalu dapat memilih",Paragraf Isi,0,0,u.PDF,0
+“Tolak” dan meraih True Ending. Keputusan menerima akan selalu mengarah,Paragraf Isi,0,0,u.PDF,0
+Gambar 4-4 Flowchart Alur Game “Iya.” (Multiple Endings),Caption,0,1,u.PDF,0
+1. Act I (Malam di Kos): Notifikasi dari Kevin membuka dilema pertama.,Paragraf Isi,0,0,u.PDF,0
+"Menerima meningkatkan stres dan mengurangi energi, menolak meningkatkan",Paragraf Isi,0,0,u.PDF,0
+2. Act II (Pagi di Kampus): Kunjungan ke rumah sakit memunculkan pilihan,Paragraf Isi,0,0,u.PDF,0
+3. Act III (Tekanan Berdatangan): Permintaan Siska dan kemungkinan adegan,Paragraf Isi,0,0,u.PDF,0
+perpustakaan (jika Mental ≥ 60 atau Burnout ≥ 2) memperdalam tekanan.,Paragraf Isi,0,0,u.PDF,0
+4. Klimaks: QTE Panic Attack dipicu jika Mental ≥ 70 atau Burnout ≥ 3.,Paragraf Isi,0,0,u.PDF,0
+"Keberhasilan membawa teknik 4-7-8, kegagalan langsung menuju Worst",Paragraf Isi,0,0,u.PDF,0
+5. Final Act: Tawaran jabatan Ketua Pelaksana. Pemain tinggal memilih: Tolak,Paragraf Isi,0,0,u.PDF,0
+Flowchart pada Gambar 3.3 memetakan mekanisme Resisted User Interface,Paragraf Isi,0,0,u.PDF,0
+"yang diterapkan pada setiap pilihan besar. Setelah pemain memilih, sistem",Paragraf Isi,0,0,u.PDF,0
+"dikonfirmasi, variabel psikologis diperbarui, lalu sistem mengecek apakah",Paragraf Isi,0,0,u.PDF,0
+Gambar 4-5 Flowchart Sistem Keputusan (Resisted UI),Caption,0,1,u.PDF,0
+"Diagram pada Gambar 3.4 menunjukkan hubungan antara pilihan pemain,",Paragraf Isi,0,0,u.PDF,0
+permintaan secara terus-menerus akan meningkatkan Mental Stress dan,Paragraf Isi,0,0,u.PDF,0
+"secara konsisten akan meningkatkan Skill Asertif dan Nilai Diri, membuat",Paragraf Isi,0,0,u.PDF,0
+"Irham lebih siap menghadapi babak final. Meskipun demikian, keputusan",Paragraf Isi,0,0,u.PDF,0
+"akhir tetap sepenuhnya berada di tangan pemain, tidak dikunci oleh skor",Paragraf Isi,0,0,u.PDF,0
+Gambar 4-6 Diagram Struktur Variabel & Pengaruhnya,Caption,0,1,u.PDF,0
+4.2.3 Material Collecting (Pengumpulan Bahan),Sub-sub-bab,1,0,u.PDF,0
+Tahap ini meliputi pengumpulan dan pembuatan seluruh bahan (aset) yang,Paragraf Isi,0,0,u.PDF,0
+"diperlukan. Proses dilakukan dengan pendekatan campuran: pembuatan mandiri,",Paragraf Isi,0,0,u.PDF,0
+"bantuan AI Generatif, dan pengunduhan aset pihak ketiga berlisensi bebas. Seluruh",Paragraf Isi,0,0,u.PDF,0
+sumber dan lisensi telah diverifikasi untuk menjamin transparansi dan kepatuhan,Paragraf Isi,0,0,u.PDF,0
+"Seluruh sprite karakter dalam game ""Iya."" dibuat sendiri oleh peneliti",Paragraf Isi,0,0,u.PDF,0
+menggunakan AI Generatif dan disunting menggunakan Adobe Photoshop.,Paragraf Isi,0,0,u.PDF,0
+Total terdapat 36 sprite yang mencakup 7 karakter dengan berbagai ekspresi.,Paragraf Isi,0,0,u.PDF,0
+Setiap karakter dirancang dengan ciri khas visual yang konsisten: Irham,Paragraf Isi,0,0,u.PDF,0
+"memiliki dua varian pakaian (rumahan untuk adegan di kos, dan kemeja untuk",Paragraf Isi,0,0,u.PDF,0
+"adegan di kampus/rumah sakit/rapat), Kevin dengan gaya rambut curtain,",Paragraf Isi,0,0,u.PDF,0
+"Siska dengan rambut blonde pendek, Kakak dengan rambut gelap dan ekspresi",Paragraf Isi,0,0,u.PDF,0
+Gambar 4-7 Kolase Sprite Karakter Irham (Rumahan),Caption,0,1,u.PDF,0
+Gambar 4-8 Kolase Sprite Karakter Irham (Kemeja),Caption,0,1,u.PDF,0
+Gambar 4-9 Kolase Sprite Karakter Kevin,Caption,0,1,u.PDF,0
+Gambar 4-10 Kolase Sprite Karakter Siska,Caption,0,1,u.PDF,0
+Gambar 4-11 Kolase Sprite Karakter Kakak,Caption,0,1,u.PDF,0
+Gambar 4-12 Kolase Sprite Karakter Bidadari Bijak,Caption,0,1,u.PDF,0
+Tabel 4-4 Backgroumd,Caption,0,1,u.PDF,0
+Tabel 4-5 Aset Lainnya,Caption,0,1,u.PDF,0
+4.2.4 Assembly (Pembuatan),Sub-sub-bab,1,0,u.PDF,0
+"Implementasi kode Ren'Py meliputi: 5 karakter (17 sprite), 7 variabel inti + 25",Paragraf Isi,0,0,u.PDF,0
+"pendukung, 18 screen, mekanik Resisted UI, QTE, achievement, jurnal, efek visual.",Paragraf Isi,0,0,u.PDF,0
+Potongan Kode Program 4-1 Sistem Konfirmasi Dua Tahap,Caption,0,1,u.PDF,0
+Potongan kode di atas menunjukkan implementasi mekanik Resisted User,Paragraf Isi,0,0,u.PDF,0
+Interface. Setelah pemain memilih opsi “Terima Tugas Kevin” pada menu pertama,Paragraf Isi,0,0,u.PDF,0
+"(menu pilihan_kevin), sistem tidak langsung mengeksekusi keputusan tersebut,",Paragraf Isi,0,0,u.PDF,0
+melainkan menampilkan menu kedua (menu konfirmasi_kevin_terima) berupa pop-,Paragraf Isi,0,0,u.PDF,0
+up konfirmasi. Pop-up ini menampilkan kalimat yang menimbulkan keraguan,Paragraf Isi,0,0,u.PDF,0
+(“Kamu sudah kelelahan… Tetap mau bantu Kevin?”) dan memberikan kesempatan,Paragraf Isi,0,0,u.PDF,0
+kepada pemain untuk membatalkan atau melanjutkan pilihannya. Mekanisme ini,Paragraf Isi,0,0,u.PDF,0
+"menciptakan friction (gesekan) pada interaksi, menyimulasikan ambivalensi",Paragraf Isi,0,0,u.PDF,0
+emosional yang dialami seorang people pleaser saat harus mengambil keputusan,Paragraf Isi,0,0,u.PDF,0
+antara keinginan menolak dan ketakutan mengecewakan. Dua label lompatan,Paragraf Isi,0,0,u.PDF,0
+(terima_kevin_aksi dan tolak_kevin_aksi) menunjukkan bahwa konsekuensi akhir,Paragraf Isi,0,0,u.PDF,0
+Potongan Kode Program 4-2 Sistem QTE,Caption,0,1,u.PDF,0
+Potongan kode di atas menunjukkan implementasi Quick Time Event (QTE) Panic,Paragraf Isi,0,0,u.PDF,0
+"Attack. Timer berulang (timer 0.1 repeat True) mengurangi waktu_tersisa setiap 0,1",Paragraf Isi,0,0,u.PDF,0
+detik selama klik_napas masih di bawah 8 dan waktu belum habis. Jika pemain,Paragraf Isi,0,0,u.PDF,0
+"berhasil mencapai 8 klik (klik_napas >= 8), timer mengembalikan Return(True) yang",Paragraf Isi,0,0,u.PDF,0
+"menandakan keberhasilan. Sebaliknya, jika waktu habis sebelum mencapai 8 klik,",Paragraf Isi,0,0,u.PDF,0
+timer mengembalikan Return(False). Perbaikan kritis terletak pada kondisi,Paragraf Isi,0,0,u.PDF,0
+"false=If(klik_napas < 8, ...), yang memastikan timer hanya mengembalikan False jika",Paragraf Isi,0,0,u.PDF,0
+benar-benar gagal—bukan saat pemain sudah berhasil namun waktu masih tersisa.,Paragraf Isi,0,0,u.PDF,0
+"Setelah QTE selesai, notifikasi visual besar (“Kamu berhasil menenangkan diri!”)",Paragraf Isi,0,0,u.PDF,0
+"muncul di tengah layar selama 2,5 detik (pause 2.5) sebelum menghilang dengan",Paragraf Isi,0,0,u.PDF,0
+efek dissolve. Jeda ini memberikan waktu bagi pemain untuk memproses hasil QTE,Paragraf Isi,0,0,u.PDF,0
+"sebelum transisi ke adegan berikutnya, meningkatkan kualitas pengalaman pengguna",Paragraf Isi,0,0,u.PDF,0
+4.2.5 Testing (Pengujian),Sub-sub-bab,1,0,u.PDF,0
+Tahap pengujian merupakan fase krusial untuk menentukan apakah prototipe,Paragraf Isi,0,0,u.PDF,0
+game telah memenuhi standar kelayakan dan kualitas sebelum didistribusikan.,Paragraf Isi,0,0,u.PDF,0
+"Berdasarkan kerangka metode MDLC, tahap pengujian ini dibagi menjadi dua bagian",Paragraf Isi,0,0,u.PDF,0
+a. Alpha Testing: Pengujian fungsionalitas ini dilakukan secara mandiri oleh,Paragraf Isi,0,0,u.PDF,0
+"pengembang untuk memverifikasi struktur kode, logika perancangan, dan",Paragraf Isi,0,0,u.PDF,0
+fungsionalitas sistem pada engine Ren'Py. Fokus utama pada tahap ini adalah,Paragraf Isi,0,0,u.PDF,0
+"mendeteksi dan memperbaiki error sintaks, kesalahan alur branching, serta",Paragraf Isi,0,0,u.PDF,0
+bug logika pada skrip. Jika ditemukan kendala atau kegagalan sistem seperti,Paragraf Isi,0,0,u.PDF,0
+ketidaksesuaian logika timer pada mini-game prototipe akan dikembalikan ke,Paragraf Isi,0,0,u.PDF,0
+fase Assembly untuk direvisi hingga stabil dan bebas dari bug kritis.,Paragraf Isi,0,0,u.PDF,0
+b. Beta Testing: Pengujian eksternal yang melibatkan responden mahasiswa,Paragraf Isi,0,0,u.PDF,0
+untuk mengevaluasi kualitas sistem menggunakan UEQ serta mengukur,Paragraf Isi,0,0,u.PDF,0
+peningkatan pemahaman kognitif melalui pre-test dan post-test pilihan ganda.,Paragraf Isi,0,0,u.PDF,0
+c. Validasi Ahli: Dilakukan melalui konsultasi dengan dosen psikologi yang,Paragraf Isi,0,0,u.PDF,0
+berkompeten di bidang kesehatan mental. Validator memeriksa kesesuaian,Paragraf Isi,0,0,u.PDF,0
+"konten narasi dengan konsep people pleasing, akurasi representasi gejala",Paragraf Isi,0,0,u.PDF,0
+4.2.6 Distribution,Sub-sub-bab,1,0,u.PDF,0
+"Game dikemas menjadi file executable (.exe) untuk platform Windows menggunakan fitur Build Distributions bawaan Ren'Py. File distribusi kemudian diunggah ke platform itch.io (https://iyamm.itch.io/iya) agar dapat diakses oleh publik, khususnya mahasiswa yang menjadi target pengguna. Halaman itch.io dilengkapi dengan deskripsi singkat, petunjuk instalasi, peringatan konten sensitif (adegan serangan panik), dan kredit aset lengkap untuk memenuhi kewajiban lisensi dari Noraneko Games dan Drechenaux.",Paragraf Isi,0,0,u.PDF,0
+4.3 Hasil Pengembangan Game,Sub-bab,1,0,u.PDF,0
+4.3.1 Spesifikasi Game,Sub-sub-bab,1,0,u.PDF,0
+Game visual novel “Iya.” dikembangkan menggunakan engine Ren’Py 8.5.0,Paragraf Isi,0,0,u.PDF,0
+Tabel 4-6 Spesifikasi Game,Caption,0,1,u.PDF,0
+4.3.2 Tampilan Main Menu,Sub-sub-bab,1,0,u.PDF,0
+belakang polos gelap dengan efek cinematic pan memberikan kesan kontemplatif yang,Paragraf Isi,0,0,u.PDF,0
+"sesuai dengan tema psikologis game. Pada layar ini, pemain dapat memilih untuk",Paragraf Isi,0,0,u.PDF,0
+"memulai game, melihat informasi tentang game, melihat daftar achievement, atau",Paragraf Isi,0,0,u.PDF,0
+"Pada layar ini, pemain disambut dengan empat tombol navigasi utama:",Paragraf Isi,0,0,u.PDF,0
+"2. TENTANG GAME – Menampilkan informasi tentang latar belakang, sinopsis,",Paragraf Isi,0,0,u.PDF,0
+3. PENCAPAIAN – Membuka daftar achievement yang telah dan belum diraih.,Paragraf Isi,0,0,u.PDF,0
+Setiap tombol dirancang dengan latar semi-transparan yang berubah warna saat,Paragraf Isi,0,0,u.PDF,0
+"disorot (hover), memberikan umpan balik visual yang intuitif. Penempatan tombol di",Paragraf Isi,0,0,u.PDF,0
+"sisi kiri layar memberi ruang bagi pemain untuk tetap melihat latar yang bergerak,",Paragraf Isi,0,0,u.PDF,0
+Gambar 4-13 Main Menu,Caption,0,1,u.PDF,0
+4.3.3 Sistem Status dan Antarmuka Permainan,Sub-sub-bab,1,0,u.PDF,0
+a. Tekanan Mental (0–100%): Menunjukkan tingkat stres dan kecemasan,Paragraf Isi,0,0,u.PDF,0
+"karakter, merepresentasikan akumulasi stres (Maslach et al., 2016). Warna",Paragraf Isi,0,0,u.PDF,0
+"merepresentasikan ego depletion (Baumeister et al., 1998). Warna hijau, posisi",Paragraf Isi,0,0,u.PDF,0
+"c. Nilai Diri (0–100%): Menunjukkan harga diri dan kepercayaan diri,",Paragraf Isi,0,0,u.PDF,0
+"merepresentasikan self-esteem (Rosenberg, 1965). Warna merah muda, posisi",Paragraf Isi,0,0,u.PDF,0
+"Ketiga status bar berubah secara real-time sesuai dengan pilihan pemain,",Paragraf Isi,0,0,u.PDF,0
+Gambar 4-14 Tampilan Status Bar dan Antarmuka Permainan,Caption,0,1,u.PDF,0
+4.3.4 Alur Cerita dan Branching Choice,Sub-sub-bab,1,0,u.PDF,0
+kecenderungan people pleasing. Cerita dibagi ke dalam tiga babak (Act):,Paragraf Isi,0,0,u.PDF,0
+a. Act I (Malam – Kamar Kos): Irham mendapat chat dari Kevin yang meminta,Paragraf Isi,0,0,u.PDF,0
+"bantuan desain presentasi. Jika menerima, ia begadang hingga dini hari. Jika",Paragraf Isi,0,0,u.PDF,0
+"menolak, ia mendapat achievement “Berani Berkata Tidak” dan merasa lega.",Paragraf Isi,0,0,u.PDF,0
+b. Act II (Pagi – Kampus & Rumah Sakit): Irham menjenguk Kevin di rumah sakit.,Paragraf Isi,0,0,u.PDF,0
+"Di sana, Kevin kembali meminta bantuan tambahan berupa laporan. Pilihan",Paragraf Isi,0,0,u.PDF,0
+c. Act III (Siang – Koridor Kampus & Perpustakaan): Kak Siska meminta Irham,Paragraf Isi,0,0,u.PDF,0
+membantu acara himpunan. Jika tekanan mental Irham sudah mencapai ≥60%,Paragraf Isi,0,0,u.PDF,0
+"atau burnout counter ≥2, ia akan mampir ke perpustakaan untuk menenangkan",Paragraf Isi,0,0,u.PDF,0
+"diri. Namun, di tempat sunyi itulah ia justru mengalami emotional breakdown—",Paragraf Isi,0,0,u.PDF,0
+menangis sendirian di antara rak buku karena beban yang menumpuk. Adegan,Paragraf Isi,0,0,u.PDF,0
+ini menjadi titik balik emosional sebelum ia pulang ke kos dan bertemu,Paragraf Isi,0,0,u.PDF,0
+"Setelah interaksi dengan Siska, Irham pulang ke kamar kos sore dan berbicara",Paragraf Isi,0,0,u.PDF,0
+dengan kakaknya. Dialog ini bervariasi tergantung kondisi mental Irham: jika ia baru,Paragraf Isi,0,0,u.PDF,0
+"saja menangis di perpustakaan, kakaknya akan menyadari mata merahnya dan",Paragraf Isi,0,0,u.PDF,0
+Gambar 4-15 Tampilan Scene Dilema dengan Pilihan,Caption,0,1,u.PDF,0
+Gambar 4-16 Tampilan Pop-up Konfirmasi (Resisted UI),Caption,0,1,u.PDF,0
+Tabel 4-7 Konsekuensi Setiap Pilihan dalam Game Tindakan Dampak,Caption,0,1,u.PDF,0
+"Menerima bantuan tambahan Kevin +15 Tekanan Mental, -15 Energi, +1",Paragraf Isi,0,0,u.PDF,0
+"Menolak bantuan tambahan Kevin -5 Tekanan Mental, +5 Nilai Diri, +1",Paragraf Isi,0,0,u.PDF,0
+Tabel 4.3 menunjukkan bahwa setiap pilihan pemain memiliki konsekuensi,Caption,0,1,u.PDF,0
+yang berbeda terhadap empat variabel psikologis utama. Besaran perubahan nilai ini,Paragraf Isi,0,0,u.PDF,0
+"tidak ditentukan secara acak, melainkan dirancang berdasarkan tingkat beban dan",Paragraf Isi,0,0,u.PDF,0
+Menerima permintaan Kevin memberikan konsekuensi +15 Tekanan Mental,Paragraf Isi,0,0,u.PDF,0
+dan -20 Energi. Angka ini cukup besar karena permintaan datang pada malam hari,Paragraf Isi,0,0,u.PDF,0
+"(pukul 23.00), saat Irham seharusnya beristirahat setelah menyelesaikan tugas",Paragraf Isi,0,0,u.PDF,0
+akhirnya sendiri. Kehilangan waktu istirahat berdampak signifikan terhadap energi.,Paragraf Isi,0,0,u.PDF,0
+"Sebaliknya, menolak permintaan Kevin hanya memberikan -5 Tekanan Mental dan",Paragraf Isi,0,0,u.PDF,0
+"+5 Energi—perubahan yang lebih kecil—karena meskipun Irham lega, perasaan",Paragraf Isi,0,0,u.PDF,0
+"bersalah karena menolak teman tetap ada. Namun, penolakan ini memberikan +2",Paragraf Isi,0,0,u.PDF,0
+"Skill Asertif, yang merupakan penghargaan tertinggi karena ini adalah pertama",Paragraf Isi,0,0,u.PDF,0
+2. Menerima vs. Menolak Bantuan Tambahan Kevin (Adegan Rumah Sakit),Paragraf Isi,0,0,u.PDF,0
+"Saat Irham menjenguk Kevin di rumah sakit, pemain kembali dihadapkan",Paragraf Isi,0,0,u.PDF,0
+pada pilihan. Menerima bantuan tambahan menambah +15 Tekanan Mental dan +1,Paragraf Isi,0,0,u.PDF,0
+Burnout. Nilai burnout mulai muncul di sini karena ini adalah lapisan kedua dari,Paragraf Isi,0,0,u.PDF,0
+"beban yang sama—Irham sudah membantu Kevin sebelumnya, dan kini diminta lagi.",Paragraf Isi,0,0,u.PDF,0
+"Ini menyimulasikan bagaimana people pleaser sering kali ""dimanfaatkan"" lebih",Paragraf Isi,0,0,u.PDF,0
+lanjut setelah mereka menunjukkan kesediaan. Menolak di tahap ini memberikan +5,Paragraf Isi,0,0,u.PDF,0
+"Nilai Diri, karena Irham belajar menghargai dirinya sendiri di tengah situasi yang",Paragraf Isi,0,0,u.PDF,0
+Permintaan Siska memiliki konsekuensi terbesar: +20 Tekanan Mental dan +1,Paragraf Isi,0,0,u.PDF,0
+Burnout jika diterima. Ini karena permintaan dari Siska bersifat lebih besar,Paragraf Isi,0,0,u.PDF,0
+(membantu acara himpunan) dan datang di siang hari saat Irham sudah beraktivitas,Paragraf Isi,0,0,u.PDF,0
+"sejak pagi. Jika pemain sebelumnya sudah menerima permintaan Kevin, maka ini",Paragraf Isi,0,0,u.PDF,0
+adalah beban ketiga yang menumpuk. Menolak permintaan Siska memberikan +10,Paragraf Isi,0,0,u.PDF,0
+Nilai Diri dan +2 Skill Asertif—penghargaan yang signifikan karena menolak senior,Paragraf Isi,0,0,u.PDF,0
+atau teman organisasi lebih sulit secara sosial daripada menolak teman dekat.,Paragraf Isi,0,0,u.PDF,0
+"Adegan perpustakaan tidak muncul dari pilihan langsung, melainkan sebagai",Paragraf Isi,0,0,u.PDF,0
+konsekuensi akumulatif dari pilihan-pilihan sebelumnya. Jika Tekanan Mental,Paragraf Isi,0,0,u.PDF,0
+"mencapai ≥60% atau Burnout Counter ≥2, Irham akan pergi ke perpustakaan mencari",Paragraf Isi,0,0,u.PDF,0
+"ketenangan. Alih-alih membaik, ia justru mengalami emotional breakdown yang",Paragraf Isi,0,0,u.PDF,0
+menambah +10 Tekanan Mental. Ini menyimulasikan bagaimana people pleaser,Paragraf Isi,0,0,u.PDF,0
+"sering kali baru merasakan dampak terberat justru saat sendirian, setelah semua",Paragraf Isi,0,0,u.PDF,0
+interaksi sosial selesai. Adegan ini juga berfungsi sebagai peringatan bagi pemain,Paragraf Isi,0,0,u.PDF,0
+bahwa terlalu banyak menerima permintaan akan membawa konsekuensi emosional,Paragraf Isi,0,0,u.PDF,0
+4.3.5 Jurnal Refleksi,Sub-sub-bab,1,0,u.PDF,0
+Jurnal Refleksi dapat diakses kapan saja melalui tombol di pojok kanan bawah,Paragraf Isi,0,0,u.PDF,0
+layar. Jurnal ini dirancang seperti buku terbuka dengan dua halaman:,Paragraf Isi,0,0,u.PDF,0
+"a. Halaman kiri: Berisi tips hari ini, kutipan inspiratif, dan sumber referensi untuk",Paragraf Isi,0,0,u.PDF,0
+"b. Halaman kanan: Berisi Skill Asertif (level dan progres), latihan asertif",Paragraf Isi,0,0,u.PDF,0
+"(maksimal 2 kali), dan afirmasi diri untuk melatih kemampuan menolak dan",Paragraf Isi,0,0,u.PDF,0
+Gambar 4-17 Tampilan Jurnal Refleksi,Caption,0,1,u.PDF,0
+4.3.6 Quick Time Event (QTE) Panic Attack,Sub-sub-bab,1,0,u.PDF,0
+"Saat tekanan mental mencapai ≥70%, pemain dihadapkan pada mini-game yang",Paragraf Isi,0,0,u.PDF,0
+mensimulasikan serangan panik. Pemain harus mengklik tombol “TARIK NAPAS”,Paragraf Isi,0,0,u.PDF,0
+Gambar 4-18 Tampilan QTE Panic Attack,Caption,0,1,u.PDF,0
+"Setelah QTE selesai, muncul notifikasi visual besar selama 2,5 detik:",Paragraf Isi,0,0,u.PDF,0
+b. Gagal: “Kamu gagal bernapas... Irham pingsan!” – Pemain langsung,Paragraf Isi,0,0,u.PDF,0
+Gambar 4-19 Tampilan Notifikasi Sukses QTE,Caption,0,1,u.PDF,0
+4.3.7 Multiple Endings,Sub-sub-bab,1,0,u.PDF,0
+Game “Iya.” memiliki tiga kemungkinan akhir yang merepresentasikan,Paragraf Isi,0,0,u.PDF,0
+Terjadi jika pemain gagal dalam QTE panic attack atau menerima ≥5,Paragraf Isi,0,0,u.PDF,0
+permintaan. Irham kolaps dan harus dirawat di rumah sakit. Tidak ada sprite,Paragraf Isi,0,0,u.PDF,0
+karakter yang ditampilkan karena Irham sudah tidak sadarkan diri. Pesan,Paragraf Isi,0,0,u.PDF,0
+edukasi: “Tidak memiliki batasan akan menghancurkan diri sendiri.”,Paragraf Isi,0,0,u.PDF,0
+Gambar 4-20 Tampilan Worst Ending,Caption,0,1,u.PDF,0
+"Terjadi jika pemain menerima posisi Ketua Pelaksana Dies Natalis, terlepas",Paragraf Isi,0,0,u.PDF,0
+dari seberapa tinggi Skill Asertif yang dimiliki. Irham sukses secara akademis,Paragraf Isi,0,0,u.PDF,0
+namun hampa secara emosional. Pesan edukasi: “Tersenyum di luar tidak,Paragraf Isi,0,0,u.PDF,0
+Gambar 4-21 Tampilan Bad Ending,Caption,0,1,u.PDF,0
+Terjadi jika pemain menolak posisi Ketua Pelaksana Dies Natalis. Tidak ada,Paragraf Isi,0,0,u.PDF,0
+batasan skor Skill Asertif minimum. Irham belajar menghargai diri sendiri dan,Paragraf Isi,0,0,u.PDF,0
+menetapkan batasan yang sehat. Pesan edukasi: “Batasan sehat adalah bentuk,Paragraf Isi,0,0,u.PDF,0
+Gambar 4-22 Tampilan True Ending,Caption,0,1,u.PDF,0
+Tabel 4-8 Perbandingan Ketiga Ending Game “Iya.” Aspek Worst Ending Bad Ending True Ending,Caption,0,1,u.PDF,0
+True Ending tidak lagi dikunci oleh angka Skill Asertif. Hal ini mencerminkan,Paragraf Isi,0,0,u.PDF,0
+filosofi bahwa perubahan sejati bukanlah tentang seberapa banyak pengetahuan atau,Paragraf Isi,0,0,u.PDF,0
+"latihan yang dimiliki, melainkan tentang keberanian menerapkan pengetahuan itu di",Paragraf Isi,0,0,u.PDF,0
+saat-saat paling sulit. Seorang people pleaser bisa saja memahami pentingnya batasan,Paragraf Isi,0,0,u.PDF,0
+"diri, tetapi jika ia tetap memilih “iya” ketika tekanan terbesar datang, ia belum benar-",Paragraf Isi,0,0,u.PDF,0
+4.3.8 Pesan Edukasi pada Setiap Ending,Sub-sub-bab,1,0,u.PDF,0
+Setiap ending dilengkapi dengan pesan edukasi yang muncul setelah permainan,Paragraf Isi,0,0,u.PDF,0
+"selesai. Pesan disesuaikan dengan ending yang dicapai, memberikan pemahaman",Paragraf Isi,0,0,u.PDF,0
+"praktis tentang pentingnya kesehatan mental, batasan diri, dan perilaku asertif. Setelah",Paragraf Isi,0,0,u.PDF,0
+"layar hasil akhir, pemain akan dibawa ke halaman kredit yang mencantumkan seluruh",Paragraf Isi,0,0,u.PDF,0
+"sumber aset (sprite, background, audio) sebagai bentuk transparansi dan penghargaan",Paragraf Isi,0,0,u.PDF,0
+4.4 Validasi Ahli (Konsultasi),Sub-bab,1,0,u.PDF,0
+Game “Iya.” telah dikonsultasikan dengan dosen psikologi yang berkompeten,Paragraf Isi,0,0,u.PDF,0
+di bidang kesehatan mental. Validasi dilakukan secara deskriptif melalui diskusi dan,Paragraf Isi,0,0,u.PDF,0
+Validator menyatakan bahwa game ini telah memenuhi standar konten,Paragraf Isi,0,0,u.PDF,0
+4.5 Pembahasan,Sub-bab,1,0,u.PDF,0
+4.5.1 Efektivitas Game sebagai Media Simulasi,Sub-sub-bab,1,0,u.PDF,0
+Game “Iya.” mengintegrasikan tiga elemen utama: narasi yang relevan dengan,Paragraf Isi,0,0,u.PDF,0
+"pengalaman mahasiswa, mekanik interaktif yang membuat pemain merasakan",Paragraf Isi,0,0,u.PDF,0
+"konsekuensi dari setiap keputusan, dan edukasi terintegrasi melalui Jurnal Refleksi",Paragraf Isi,0,0,u.PDF,0
+serta pesan di setiap ending. Pendekatan ini sejalan dengan teori experiential learning,Paragraf Isi,0,0,u.PDF,0
+"(Kolb, 1984) yang menekankan pentingnya pengalaman langsung dalam proses",Paragraf Isi,0,0,u.PDF,0
+"pembelajaran. Berdasarkan data pra-survey, 91,67% mahasiswa membutuhkan media",Paragraf Isi,0,0,u.PDF,0
+"simulasi interaktif, dan game ini menjawab kebutuhan tersebut melalui pengalaman",Paragraf Isi,0,0,u.PDF,0
+bermain yang reflektif. Penelitian sebelumnya juga menunjukkan bahwa visual novel,Paragraf Isi,0,0,u.PDF,0
+efektif sebagai media edukasi kesehatan mental dan merupakan alternatif efektif,Paragraf Isi,0,0,u.PDF,0
+4.5.2 Peran Resisted User Interface sebagai Mekanik Game,Sub-sub-bab,1,0,u.PDF,0
+Resisted UI yang diimplementasikan melalui sistem konfirmasi dua tahap,Paragraf Isi,0,0,u.PDF,0
+berhasil menambahkan friction pada interaksi. Pemain tidak bisa langsung,Paragraf Isi,0,0,u.PDF,0
+mengeksekusi pilihan tanpa menghadapi keraguan terlebih dahulu. Mekanisme ini,Paragraf Isi,0,0,u.PDF,0
+menyimulasikan ambivalensi emosional yang dialami people pleaser saat hendak,Paragraf Isi,0,0,u.PDF,0
+menolak permintaan—antara keinginan untuk menjaga diri dan ketakutan,Paragraf Isi,0,0,u.PDF,0
+"mengecewakan orang lain (Tanghana dkk., 2025). QTE panic attack menambahkan",Paragraf Isi,0,0,u.PDF,0
+"dimensi urgensi yang memperkuat imersi, sekaligus mengedukasi pemain tentang",Paragraf Isi,0,0,u.PDF,0
+"teknik pernapasan 4-7-8 (Weil, 2016) sebagai strategi coping yang dapat diterapkan",Paragraf Isi,0,0,u.PDF,0
+4.5.3 Peran Skill Asertif dan Desain Keputusan Akhir,Sub-sub-bab,1,0,u.PDF,0
+Skill Asertif merupakan akumulasi pembelajaran karakter sepanjang,Paragraf Isi,0,0,u.PDF,0
+"permainan. Namun, dalam desain game ini, Skill Asertif tidak menjadi penentu",Paragraf Isi,0,0,u.PDF,0
+otomatis keberhasilan ending. True Ending dapat dicapai oleh pemain yang memilih,Paragraf Isi,0,0,u.PDF,0
+"“Tolak Posisi” di babak final, tanpa syarat skor Skill Asertif minimum. Sebaliknya,",Paragraf Isi,0,0,u.PDF,0
+memilih “Terima Posisi” – meskipun Skill Asertif sudah maksimal (5/5) – akan selalu,Paragraf Isi,0,0,u.PDF,0
+Keputusan desain ini diambil dengan pertimbangan psikologis: dalam,Paragraf Isi,0,0,u.PDF,0
+"kehidupan nyata, seseorang dapat memiliki pengetahuan dan latihan yang cukup",Paragraf Isi,0,0,u.PDF,0
+"tentang perilaku asertif, namun tetap gagal menerapkannya karena tekanan situasional",Paragraf Isi,0,0,u.PDF,0
+yang kuat. Game “Iya.” ingin menyampaikan bahwa mengetahui tidak sama dengan,Paragraf Isi,0,0,u.PDF,0
+"melakukan. Perubahan sejati membutuhkan tindakan nyata di saat kritis, bukan",Paragraf Isi,0,0,u.PDF,0
+"sekadar pemahaman teoretis. Dengan demikian, pemain yang berani menolak – walau",Paragraf Isi,0,0,u.PDF,0
+skill rendah – layak mendapat True Ending sebagai apresiasi keberaniannya.,Paragraf Isi,0,0,u.PDF,0
+4.5.4 Nilai Edukasi Game,Sub-sub-bab,1,0,u.PDF,0
+Jurnal Refleksi menyediakan materi psikologis yang dapat diakses kapan saja.,Paragraf Isi,0,0,u.PDF,0
+Latihan Asertif di dalam jurnal memberikan simulasi praktis menolak permintaan,Paragraf Isi,0,0,u.PDF,0
+dengan cara yang tepat. Pesan edukasi di setiap ending memberikan kesimpulan yang,Paragraf Isi,0,0,u.PDF,0
+"mudah diingat. Teknik pernapasan 4-7-8 (Weil, 2016) diajarkan secara langsung",Paragraf Isi,0,0,u.PDF,0
+"melalui gameplay, bukan sekadar teks. Pendekatan ini sejalan dengan penelitian",Paragraf Isi,0,0,u.PDF,0
+Kusuma dkk. (2025) tentang pentingnya pendekatan kognitif dalam mengatasi people,Paragraf Isi,0,0,u.PDF,0
+"pleasing, serta penelitian Zalika & Nisa (2024) yang menekankan pentingnya self-",Paragraf Isi,0,0,u.PDF,0
+4.5.5 Keterbatasan Penelitian,Sub-sub-bab,1,0,u.PDF,0
+"a. Platform: Game hanya tersedia untuk Windows, belum dapat diakses di",Paragraf Isi,0,0,u.PDF,0
+"b. Jumlah Responden Pra-Survey: Hanya 24 mahasiswa, sehingga belum",Paragraf Isi,0,0,u.PDF,0
+"c. Durasi Game: 5-10 menit, belum mencakup semua skenario people pleasing.",Paragraf Isi,0,0,u.PDF,0
+d. Pengujian Efektivitas: Menggunakan metode eksperimental (pre-test/post-,Paragraf Isi,0,0,u.PDF,0
+e. Evaluasi Jangka Panjang: Belum diketahui dampak jangka panjang game,Paragraf Isi,0,0,u.PDF,0
+4.6 Hasil Kuesioner Evaluasi Game,Sub-bab,1,0,u.PDF,0
+Data yang disajikan ini merupakan hasil pengumpulan sementara dari 21,Paragraf Isi,0,0,u.PDF,0
+responden pertama. Proses pengisian kuesioner masih berlangsung dan jumlah,Paragraf Isi,0,0,u.PDF,0
+"responden akan terus bertambah. Oleh karena itu, nilai rata‑rata dan analisis yang",Paragraf Isi,0,0,u.PDF,0
+disajikan dapat mengalami sedikit penyesuaian seiring bertambahnya data. Namun,Paragraf Isi,0,0,u.PDF,0
+"demikian, pola dan kecenderungan utama yang terlihat dari 21 responden ini sudah",Paragraf Isi,0,0,u.PDF,0
+cukup kuat untuk dijadikan dasar pembahasan dan penarikan kesimpulan sementara.,Paragraf Isi,0,0,u.PDF,0
+4.6.1 Pengalaman People pleasing Sebelum Bermain Game,Sub-sub-bab,1,0,u.PDF,0
+Tabel 4-9 Hasil Kuesioner – Bagian B: Pengalaman People pleasing,Caption,0,1,u.PDF,0
+Data Bagian B menegaskan bahwa isu people pleasing bukanlah konsep,Paragraf Isi,0,0,u.PDF,0
+"abstrak bagi responden, melainkan pengalaman nyata yang mereka rasakan. Skor",Paragraf Isi,0,0,u.PDF,0
+"tertinggi ada pada kesulitan berkata ""TIDAK"" meski sedang sibuk (4,22), diikuti oleh",Paragraf Isi,0,0,u.PDF,0
+kecenderungan menyetujui pendapat orang lain demi menghindari konflik dan,Paragraf Isi,0,0,u.PDF,0
+"kebutuhan validasi dari orang lain (masing-masing 3,96). Pola ini konsisten dengan",Paragraf Isi,0,0,u.PDF,0
+definisi inti people pleasing (Bab II): dorongan kuat untuk menyenangkan orang lain,Paragraf Isi,0,0,u.PDF,0
+"meski mengorbankan kebutuhan sendiri, didorong oleh ketakutan akan penolakan",Paragraf Isi,0,0,u.PDF,0
+"Skor kelelahan emosional/burnout (3,07) relatif lebih rendah dibanding",Paragraf Isi,0,0,u.PDF,0
+"indikator lain, mengindikasikan bahwa meski responden secara konsisten kesulitan",Paragraf Isi,0,0,u.PDF,0
+"menolak dan butuh validasi, dampak burnout-nya belum tentu dirasakan separah itu",Paragraf Isi,0,0,u.PDF,0
+oleh seluruh responden — terbuka kemungkinan variasi individual dalam seberapa,Paragraf Isi,0,0,u.PDF,0
+jauh pola ini sudah berkembang menjadi kelelahan kronis. Temuan ini memperkuat,Paragraf Isi,0,0,u.PDF,0
+"urgensi game ""Iya."" sebagai media yang tidak hanya mengajarkan teori batasan diri,",Paragraf Isi,0,0,u.PDF,0
+"tetapi juga melatih keberanian untuk menolak secara langsung melalui simulasi,",Paragraf Isi,0,0,u.PDF,0
+4.6.2 Evaluasi User Experience (UEQ),Sub-sub-bab,1,0,u.PDF,0
+Tabel 4-10 Hasil Evaluasi UEQ (skor per dimensi),Caption,0,1,u.PDF,0
+"Dimensi Mean Std. Dev Kategori Benchmark Daya Tarik (Attractiveness) 1,98 0,63 Excellent Kejelasan (Perspicuity) 1,55 0,88 Above Average Efisiensi (Efficiency) 1,46 0,66 Above Average Ketepatan (Dependability) 1,46 0,61 Above Average Stimulasi (Stimulation) 1,76 0,72 Excellent",Paragraf Isi,0,0,u.PDF,0
+"Kebaruan (Novelty) 0,81 1,11 Above Average Tabel 4-10 menunjukkan skor rata-rata dan simpangan baku keenam dimensi",Paragraf Isi,0,0,u.PDF,0
+"UEQ. Dimensi Daya Tarik memperoleh skor tertinggi (M=1,98; SD=0,63), diikuti",Paragraf Isi,0,0,u.PDF,0
+"Stimulasi (M=1,76; SD=0,72), keduanya berada pada kategori Excellent —",Paragraf Isi,0,0,u.PDF,0
+termasuk dalam 10% hasil terbaik pada dataset benchmark 21.175 responden dari,Paragraf Isi,0,0,u.PDF,0
+"468 studi produk perangkat lunak (Schrepp, Hinderks, & Thomaschewski, 2017).",Paragraf Isi,0,0,u.PDF,0
+"Dimensi Kejelasan, Efisiensi, Ketepatan, dan Kebaruan berada pada kategori Above",Paragraf Isi,0,0,u.PDF,0
+"Average. Kebaruan menjadi skor terendah (M=0,81; SD=1,11) dengan variasi",Paragraf Isi,0,0,u.PDF,0
+"jawaban responden yang paling besar, mengindikasikan penilaian yang beragam",Paragraf Isi,0,0,u.PDF,0
+terhadap aspek orisinalitas game dibanding visual novel lain yang sudah dikenal,Paragraf Isi,0,0,u.PDF,0
+Tabel 4-11 Kualitas Pragmatis vs Hedonis Kualitas Mean,Caption,0,1,u.PDF,0
+Tabel 4-11 menunjukkan perbandingan Kualitas Pragmatis dan Kualitas,Caption,0,1,u.PDF,0
+"Hedonis game. Kualitas Pragmatis (M=1,49), yang mencakup aspek Kejelasan,",Paragraf Isi,0,0,u.PDF,0
+"Efisiensi, dan Ketepatan, tercatat sedikit lebih tinggi dibanding Kualitas Hedonis",Paragraf Isi,0,0,u.PDF,0
+"(M=1,29) yang mencakup Stimulasi dan Kebaruan. Selisih yang tidak signifikan ini",Paragraf Isi,0,0,u.PDF,0
+"menunjukkan game ""Iya."" berhasil menyeimbangkan aspek kegunaan dan aspek",Paragraf Isi,0,0,u.PDF,0
+"pengalaman emosional, tanpa satu sisi yang jauh mendominasi sisi lainnya.",Paragraf Isi,0,0,u.PDF,0
+Gambar 4-23 Chart skor per dimensi Gambar 4-23 memvisualisasikan sebaran skor pada Tabel 4-11 beserta,Caption,0,1,u.PDF,0
+rentang simpangan bakunya. Terlihat jelas bahwa batang Daya Tarik dan Stimulasi,Paragraf Isi,0,0,u.PDF,0
+"menonjol di atas dimensi lain, mengonfirmasi kekuatan game pada kesan umum dan",Paragraf Isi,0,0,u.PDF,0
+keterlibatan emosional pemain. Batang Kebaruan yang lebih pendek dengan rentang,Paragraf Isi,0,0,u.PDF,0
+"error bar terlebar juga terlihat mencolok, menunjukkan penilaian responden pada",Paragraf Isi,0,0,u.PDF,0
+Gambar 4-24 Chart benchmark,Caption,0,1,u.PDF,0
+Gambar 4-24 memposisikan skor tiap dimensi ke dalam zona benchmark,Caption,0,1,u.PDF,0
+resmi UEQ yang dibangun dari 21.175 responden pada 468 studi produk perangkat,Paragraf Isi,0,0,u.PDF,0
+"lunak (Schrepp et al., 2017). Titik skor Daya Tarik dan Stimulasi jatuh pada zona",Paragraf Isi,0,0,u.PDF,0
+"hijau tua (Excellent), termasuk dalam 10% hasil terbaik pada dataset pembanding.",Paragraf Isi,0,0,u.PDF,0
+"Empat dimensi lainnya—Kejelasan, Efisiensi, Ketepatan, dan Kebaruan—berada",Paragraf Isi,0,0,u.PDF,0
+"pada zona kuning (Above Average), menunjukkan penilaian di atas rata-rata produk",Paragraf Isi,0,0,u.PDF,0
+"Berdasarkan hasil pengujian kepada 31 responden, instrumen UEQ digunakan",Paragraf Isi,0,0,u.PDF,0
+"untuk mengevaluasi pengalaman pengguna secara komprehensif, mencakup kualitas",Paragraf Isi,0,0,u.PDF,0
+pragmatis (kegunaan) dan kualitas hedonis (pengalaman emosional). Hasil,Paragraf Isi,0,0,u.PDF,0
+"pengolahan data menunjukkan bahwa game ""Iya."" mendapatkan evaluasi yang sangat",Paragraf Isi,0,0,u.PDF,0
+1. Keberhasilan Aspek Emosional (Kualitas Hedonis yang Excellent),Paragraf Isi,0,0,u.PDF,0
+"Kekuatan utama dari game ""Iya."" terletak pada kemampuannya mengaduk emosi",Paragraf Isi,0,0,u.PDF,0
+pemain. Hal ini dibuktikan dengan skor pada dimensi Daya Tarik (Attractiveness),Paragraf Isi,0,0,u.PDF,0
+"yang mencapai 1,98 dan dimensi Stimulasi (Stimulation) sebesar 1,76. Jika",Paragraf Isi,0,0,u.PDF,0
+"dibandingkan dengan benchmark dataset UEQ, kedua dimensi ini masuk ke dalam",Paragraf Isi,0,0,u.PDF,0
+"kategori tertinggi, yaitu Excellent (berada di top 10% produk terbaik).",Paragraf Isi,0,0,u.PDF,0
+Tingginya skor stimulasi ini membuktikan bahwa mekanik Quick Time Event,Paragraf Isi,0,0,u.PDF,0
+(QTE) saat panic attack dan dilema pilihan yang disajikan berhasil menciptakan,Paragraf Isi,0,0,u.PDF,0
+rasa tegang serta keterlibatan emosional (imersi) yang kuat bagi pemain. Pemain,Paragraf Isi,0,0,u.PDF,0
+"tidak hanya membaca teks, tetapi merasa terstimulasi oleh beban mental yang",Paragraf Isi,0,0,u.PDF,0
+"(Perspicuity = 1,55), Efisiensi (Efficiency = 1,46), dan Ketepatan (Dependability",Paragraf Isi,0,0,u.PDF,0
+"= 1,46), game ini meraih kategori Above Average (Di atas rata-rata).",Paragraf Isi,0,0,u.PDF,0
+Skor ini sangat menarik untuk dianalisis. Skor efisiensi yang tidak mencapai,Paragraf Isi,0,0,u.PDF,0
+tingkat Excellent merupakan hasil dari desain yang disengaja (by design). Sesuai,Paragraf Isi,0,0,u.PDF,0
+"dengan implementasi mekanik Resisted User Interface pada game ini, sistem",Paragraf Isi,0,0,u.PDF,0
+konfirmasi dua tahap sengaja memberikan hambatan (friction) untuk,Paragraf Isi,0,0,u.PDF,0
+memperlambat pengguna dalam mengambil keputusan. Fakta bahwa skor kualitas,Paragraf Isi,0,0,u.PDF,0
+"pragmatis tetap berada di atas rata-rata (M=1,49) membuktikan bahwa friction",Paragraf Isi,0,0,u.PDF,0
+yang ditambahkan berhasil menyimulasikan keraguan psikologis tanpa merusak,Paragraf Isi,0,0,u.PDF,0
+"Dimensi Kebaruan (Novelty) mendapatkan skor terendah yaitu 0,81 dengan",Paragraf Isi,0,0,u.PDF,0
+"simpangan baku yang cukup lebar (1,11), dan masuk dalam kategori Above",Paragraf Isi,0,0,u.PDF,0
+Average. Skor ini logis mengingat genre Visual Novel dengan interaksi klik-teks,Paragraf Isi,0,0,u.PDF,0
+"bukanlah sebuah teknologi yang baru di kalangan mahasiswa. Namun,",Paragraf Isi,0,0,u.PDF,0
+penggunaan genre ini khusus sebagai media simulasi tekanan psikologis (people,Paragraf Isi,0,0,u.PDF,0
+pleasing) tetap memberikan nilai inovasi yang cukup segar bagi sebagian besar,Paragraf Isi,0,0,u.PDF,0
+"Secara keseluruhan, perbandingan antara Kualitas Pragmatis (1,49) dan Kualitas",Paragraf Isi,0,0,u.PDF,0
+"Hedonis (1,29) menunjukkan keseimbangan yang baik. Game ""Iya."" berhasil",Paragraf Isi,0,0,u.PDF,0
+membuktikan bahwa sebuah media simulasi edukasi psikologi dapat dirancang,Paragraf Isi,0,0,u.PDF,0
+"dengan tingkat kegunaan sistem yang baik, sekaligus memberikan pengalaman",Paragraf Isi,0,0,u.PDF,0
+4.7 Hasil Uji Efektivitas Pemahaman (Pre-Test & Post-Test),Sub-bab,1,0,u.PDF,0
+mahasiswa tentang people pleasing secara lebih rigor dibanding pengukuran persepsi,Paragraf Isi,0,0,u.PDF,0
+"subjektif, penelitian ini menggunakan desain one-group pretest-posttest, di mana",Paragraf Isi,0,0,u.PDF,0
+"instrumen pemahaman (5 soal pilihan ganda mencakup definisi, dimensi burnout, self-",Paragraf Isi,0,0,u.PDF,0
+"boundaries, sikap asertif, dan dampak terhadap self-esteem) diisi oleh 27 responden",Paragraf Isi,0,0,u.PDF,0
+"yang sama sebelum dan sesudah memainkan game, dalam satu sesi pengisian",Paragraf Isi,0,0,u.PDF,0
+4.7.1 Statistik Deskriptif,Sub-sub-bab,1,0,u.PDF,0
+Tabel 4-12 Statistik Deskriptif Skor Pre-Test dan Post-Test N Mean Std.,Caption,0,1,u.PDF,0
+"Rata-rata skor pemahaman meningkat drastis dari 32,59% (pre-test) menjadi",Paragraf Isi,0,0,u.PDF,0
+"98,52% (post-test) — peningkatan sebesar 65,93 poin persentase. Sebanyak 25 dari 27",Paragraf Isi,0,0,u.PDF,0
+"responden (92,6%) mencapai skor sempurna (5/5) pada post-test, dibandingkan tidak",Paragraf Isi,0,0,u.PDF,0
+Gambar 4-25 Diagram Peningkatan Rata-rata Nilai Total Gambar 4-25 menyajikan perbandingan performa kumulatif peserta secara,Caption,0,1,u.PDF,0
+"visual: rata-rata nilai total pre-test hanya sebesar 32,6 dari skala 100, menunjukkan",Paragraf Isi,0,0,u.PDF,0
+pemahaman awal peserta mengenai topik yang diujikan masih tergolong rendah.,Paragraf Isi,0,0,u.PDF,0
+"Setelah peserta memainkan game, rata-rata nilai total melonjak tajam menjadi 98,5",Paragraf Isi,0,0,u.PDF,0
+dari skala 100 — hampir seluruh peserta berhasil menjawab pertanyaan dengan benar.,Paragraf Isi,0,0,u.PDF,0
+4.7.2 Analisis Pemahaman per Topik Pertanyaan,Sub-sub-bab,1,0,u.PDF,0
+Peningkatan pemahaman yang merata juga terlihat di setiap butir soal yang,Paragraf Isi,0,0,u.PDF,0
+Tabel 4-13 Persentase Jawaban Benar per Pertanyaan,Caption,0,1,u.PDF,0
+Gambar 4-26 Diagram Perbandingan Persentase Jawaban Benar per Pertanyaan Gambar ini menunjukkan rincian perbandingan performa untuk setiap butir,Caption,0,1,u.PDF,0
+"soal. Seluruh topik mengalami peningkatan signifikan, dengan peningkatan paling",Paragraf Isi,0,0,u.PDF,0
+"ekstrem terjadi pada Q2 (Emotional Exhaustion/Burnout), dari hanya 7,4% menjadi",Paragraf Isi,0,0,u.PDF,0
+"92,6% (lonjakan 85,2 poin) — sekaligus menjadi satu-satunya soal yang belum",Paragraf Isi,0,0,u.PDF,0
+"mencapai 100% pada post-test, mengindikasikan konsep dimensi burnout sedikit lebih",Paragraf Isi,0,0,u.PDF,0
+"abstrak dibanding topik lain bagi sebagian kecil responden. Sementara itu, Q4 (Sikap",Paragraf Isi,0,0,u.PDF,0
+"Asertif) memiliki pemahaman awal tertinggi (70,4%), kemungkinan karena istilah",Paragraf Isi,0,0,u.PDF,0
+"""asertif"" sudah lebih familiar di kalangan mahasiswa dibanding istilah teknis seperti",Paragraf Isi,0,0,u.PDF,0
+"Secara keseluruhan, hasil ini membuktikan bahwa game ""Iya."" berhasil",Paragraf Isi,0,0,u.PDF,0
+"memberikan pemahaman yang menyeluruh kepada peserta mengenai people pleasing,",Paragraf Isi,0,0,u.PDF,0
+"batasan diri (self-boundaries), sikap asertif, serta dampaknya terhadap kesehatan",Paragraf Isi,0,0,u.PDF,0
+"mental — tidak hanya pada skor total, tetapi konsisten di seluruh topik yang diujikan.",Paragraf Isi,0,0,u.PDF,0
+4.7.3 Uji Normalitas dan Uji Beda,Sub-sub-bab,1,0,u.PDF,0
+Uji normalitas Shapiro-Wilk terhadap selisih skor (post-pre) menunjukkan data,Paragraf Isi,0,0,u.PDF,0
+"tidak berdistribusi normal (W=0,852; p=0,0013; p<0,05), sehingga uji beda",Paragraf Isi,0,0,u.PDF,0
+"menggunakan Wilcoxon Signed-Rank Test (non-parametrik) sebagai uji utama,",Paragraf Isi,0,0,u.PDF,0
+Tabel 4-14 Hasil Uji Beda,Caption,0,1,u.PDF,0
+Kedua uji menunjukkan hasil yang konsisten: peningkatan skor pemahaman,Paragraf Isi,0,0,u.PDF,0
+"dari pre-test ke post-test adalah signifikan secara statistik (p<0,001), sehingga",Paragraf Isi,0,0,u.PDF,0
+Besar efek (effect size) dihitung menggunakan Cohen's d untuk data,Paragraf Isi,0,0,u.PDF,0
+"berpasangan, diperoleh nilai d = 3,79 — jauh melampaui ambang batas kategori",Paragraf Isi,0,0,u.PDF,0
+"""besar"" (d≥0,8) menurut konvensi Cohen (1988), mengindikasikan dampak yang",Paragraf Isi,0,0,u.PDF,0
+"sangat besar secara praktis, bukan hanya signifikan secara statistik.",Paragraf Isi,0,0,u.PDF,0
+4.7.4 N-Gain Score,Sub-sub-bab,1,0,u.PDF,0
+Tabel 4-15 Distribusi Kategori N-Gain Kategori Kriteria Jumlah Responden Persentase,Caption,0,1,u.PDF,0
+"Rata-rata N-Gain Score sebesar 0,983, dan seluruh responden (100%) berada",Paragraf Isi,0,0,u.PDF,0
+"pada kategori Tinggi, menunjukkan bahwa hampir seluruh potensi peningkatan",Paragraf Isi,0,0,u.PDF,0
+pemahaman yang mungkin dicapai berhasil direalisasikan setelah bermain game.,Paragraf Isi,0,0,u.PDF,0
+4.7.5 Interpretasi,Sub-sub-bab,1,0,u.PDF,0
+Hasil pre-test dan post-test ini memberikan bukti kuantitatif yang kuat bahwa,Paragraf Isi,0,0,u.PDF,0
+"game ""Iya."" efektif meningkatkan pemahaman mahasiswa tentang people pleasing,",Paragraf Isi,0,0,u.PDF,0
+"dengan peningkatan yang signifikan secara statistik (p<0,001), effect size yang sangat",Paragraf Isi,0,0,u.PDF,0
+"besar (d=3,79), dan N-Gain kategori Tinggi pada seluruh responden. Temuan ini",Paragraf Isi,0,0,u.PDF,0
+melengkapi hasil evaluasi UEQ dan profil pengalaman people pleasing responden,Paragraf Isi,0,0,u.PDF,0
+sehingga penelitian ini didukung tiga lapis bukti empiris: pengalaman nyata responden,Paragraf Isi,0,0,u.PDF,0
+"terhadap isu yang diangkat, kualitas produk yang dihasilkan, dan pengukuran",Paragraf Isi,0,0,u.PDF,0
+Karena post-test dilakukan segera setelah bermain game dalam satu sesi,Paragraf Isi,0,0,u.PDF,0
+"berkelanjutan, penelitian ini belum dapat memastikan retensi jangka panjang",Paragraf Isi,0,0,u.PDF,0
+"pemahaman tersebut, maupun mengesampingkan kemungkinan testing effect",Paragraf Isi,0,0,u.PDF,0
+"(peningkatan skor akibat pengulangan soal yang sama, terlepas dari intervensi game).",Paragraf Isi,0,0,u.PDF,0
+Uji lanjutan dengan kelompok kontrol dan delayed post-test diperlukan untuk,Paragraf Isi,0,0,u.PDF,0
+5.1 Kesimpulan,Sub-bab,1,0,u.PDF,0
+"Berdasarkan hasil penelitian dan pembahasan, dapat disimpulkan bahwa:",Paragraf Isi,0,0,u.PDF,0
+1. Game visual novel “Iya.” telah berhasil dikembangkan sebagai media simulasi,Paragraf Isi,0,0,u.PDF,0
+tekanan psikologis people pleasing pada mahasiswa menggunakan metode,Paragraf Isi,0,0,u.PDF,0
+Multimedia Development Life Cycle (MDLC). Game ini memiliki 3 ending,Paragraf Isi,0,0,u.PDF,0
+"(Worst, Bad, True), 8 achievement, dan sistem variabel psikologis terintegrasi",Paragraf Isi,0,0,u.PDF,0
+2. Mekanik Resisted User Interface berhasil diimplementasikan melalui sistem,Paragraf Isi,0,0,u.PDF,0
+ambivalensi emosional yang dialami people pleaser saat harus mengambil,Paragraf Isi,0,0,u.PDF,0
+"3. Quick Time Event (QTE) panic attack dengan notifikasi jeda 2,5 detik berhasil",Paragraf Isi,0,0,u.PDF,0
+mensimulasikan serangan panik dan mengedukasi pemain tentang teknik,Paragraf Isi,0,0,u.PDF,0
+"pernapasan 4-7-8 (Weil, 2016) sebagai strategi coping yang dapat diterapkan",Paragraf Isi,0,0,u.PDF,0
+4. Hasil uji pre-test dan post-test terhadap 27 responden membuktikan,Paragraf Isi,0,0,u.PDF,0
+peningkatan pemahaman yang signifikan secara statistik (Wilcoxon Signed-,Paragraf Isi,0,0,u.PDF,0
+"Rank Test, p<0,001) dengan effect size sangat besar (Cohen's d=3,79) dan",Paragraf Isi,0,0,u.PDF,0
+"seluruh responden (100%) mencapai kategori N-Gain Tinggi, mengonfirmasi",Paragraf Isi,0,0,u.PDF,0
+"efektivitas game secara empiris dan objektif, bukan sekadar persepsi subjektif.",Paragraf Isi,0,0,u.PDF,0
+"5. Pra-survey menunjukkan 91,67% mahasiswa membutuhkan media simulasi",Paragraf Isi,0,0,u.PDF,0
+"interaktif, dan game ini menjawab kebutuhan tersebut melalui pengalaman",Paragraf Isi,0,0,u.PDF,0
+6. Validasi ahli menyatakan game layak digunakan sebagai media edukasi,Paragraf Isi,0,0,u.PDF,0
+kesehatan mental dengan beberapa catatan perbaikan yang telah diterapkan.,Paragraf Isi,0,0,u.PDF,0
+5.2 Saran,Sub-bab,1,0,u.PDF,0
+"Berdasarkan penelitian yang telah dilakukan, terdapat beberapa saran untuk",Paragraf Isi,0,0,u.PDF,0
+1. Pengembangan Versi Mobile: Game dapat dikembangkan untuk platform,Paragraf Isi,0,0,u.PDF,0
+2. Pengujian dengan Kelompok Kontrol dan Delayed Post-Test: Penelitian ini,Paragraf Isi,0,0,u.PDF,0
+"sudah membuktikan efektivitas melalui desain pre-test/post-test (Bab IV),",Paragraf Isi,0,0,u.PDF,0
+namun penelitian selanjutnya perlu menambahkan kelompok kontrol dan,Paragraf Isi,0,0,u.PDF,0
+"pengukuran ulang beberapa minggu setelah bermain (delayed post-test), untuk",Paragraf Isi,0,0,u.PDF,0
+memastikan peningkatan pemahaman bertahan dalam jangka panjang dan,Paragraf Isi,0,0,u.PDF,0
+3. Penambahan Skenario: Menambahkan lebih banyak skenario dan karakter,Paragraf Isi,0,0,u.PDF,0
+1. Integrasi Konseling Online: Menambahkan fitur yang menghubungkan pemain,Paragraf Isi,0,0,u.PDF,0
+dengan layanan konseling profesional jika mereka menyadari memiliki,Paragraf Isi,0,0,u.PDF,0
+2. Sistem Analitik: Menambahkan sistem yang melacak pola perilaku pemain,Paragraf Isi,0,0,u.PDF,0
+3. Penelitian Longitudinal: Menguji efektivitas game dalam jangka panjang,Paragraf Isi,0,0,u.PDF,0
+1. Ekspansi Responden: Melibatkan responden dari berbagai universitas untuk,Paragraf Isi,0,0,u.PDF,0
+2. Pengembangan Konten Edukasi: Memperkaya Jurnal Refleksi dengan lebih,Paragraf Isi,0,0,u.PDF,0
+3. Lokalisasi: Menerjemahkan game ke bahasa Inggris untuk jangkauan,Paragraf Isi,0,0,u.PDF,0
+DAFTAR PUSTAKA,Judul Bab,1,1,u.PDF,0
+"Alberti, R. E., & Emmons, M. L. (2017). *Your Perfect Right: Assertiveness and",Daftar Pustaka,0,0,u.PDF,0
+"Baumeister, R. F., Bratslavsky, E., Muraven, M., & Tice, D. M. (1998). Ego Depletion:",Daftar Pustaka,0,0,u.PDF,0
+"Binanto, I. (2010). *Multimedia Digital: Dasar Teori dan Pengembangannya*. Andi",Daftar Pustaka,0,0,u.PDF,0
+"Braiker, H. B. (2004). *The Disease to Please: Curing the People-Pleasing Syndrome*.",Daftar Pustaka,0,0,u.PDF,0
+"Brown, B. (2010). *The Gifts of Imperfection*. Hazelden Publishing.",Daftar Pustaka,0,0,u.PDF,0
+"Cavallaro, D. (2010). *Anime and the Visual Novel: Narrative Structure, Design and",Daftar Pustaka,0,0,u.PDF,0
+"Cox, A., Cairns, P., Berthouze, N., & Jennett, C. (2022). Destructive Games: Creating",Daftar Pustaka,0,0,u.PDF,0
+"Kolb, D. A. (1984). *Experiential Learning: Experience as the Source of Learning and",Daftar Pustaka,0,0,u.PDF,0
+"Kusuma, A. P., Fauziah, R. N., & Hidayati, S. (2025). Disputing Irrational Beliefs",Daftar Pustaka,0,0,u.PDF,0
+"Lancer, D. (2018). *Conquering Shame and Codependency*. Hazelden Publishing.",Daftar Pustaka,0,0,u.PDF,0
+"Lebowitz, J., & Klug, C. (2011). *Interactive Storytelling for Video Games: A Player-",Daftar Pustaka,0,0,u.PDF,0
+"Luther, A. C. (1994). *Authoring Interactive Multimedia*. Academic Press.",Daftar Pustaka,0,0,u.PDF,0
+"Maharani, W. (2025). *Pengaruh Perilaku People Pleaser Terhadap Self-Esteem",Daftar Pustaka,0,0,u.PDF,0
+"Marudin, A. J., Fadilah, M. N., & Setiawan, R. (2024). Pengembangan Game Visual",Daftar Pustaka,0,0,u.PDF,0
+"Maslach, C., Jackson, S. E., & Leiter, M. P. (2016). *Maslach Burnout Inventory",Daftar Pustaka,0,0,u.PDF,0
+"Naratama, A., Sari, D. K., & Wardhana, B. S. (2023). Perancangan Game Visual Novel",Daftar Pustaka,0,0,u.PDF,0
+"Norman, D. A. (2013). *The Design of Everyday Things* (Edisi Revisi dan",Daftar Pustaka,0,0,u.PDF,0
+Ren'Py Development Team. (2024). *Ren'Py Documentation*.,Daftar Pustaka,0,0,u.PDF,0
+"Rosenberg, M. (1965). *Society and the Adolescent Self-Image*. Princeton University",Daftar Pustaka,0,0,u.PDF,0
+"Schaufeli, W. B., & Buunk, B. P. (2003). Burnout: An Overview of 25 Years of",Daftar Pustaka,0,0,u.PDF,0
+S. (2025). Pengaruh Attachment Style Terhadap Kecenderungan Perilaku People,Daftar Pustaka,0,0,u.PDF,0
+"Weil, A. (2016). *Breathing: The Master Key to Self Healing*. Sounds True.",Daftar Pustaka,0,0,u.PDF,0
+"Zalika, F. R., & Nisa, A. T. (2024). Hubungan Self Boundaries Terhadap Perilaku",Daftar Pustaka,0,0,u.PDF,0
+BAB I PENDAHULUAN,Judul Bab,1,1,curated,0
+BAB II TINJAUAN PUSTAKA,Judul Bab,1,1,curated,0
+BAB III METODE PENELITIAN,Judul Bab,1,1,curated,0
+BAB IV IMPLEMENTASI DAN PENGUJIAN,Judul Bab,1,1,curated,0
+BAB V KESIMPULAN DAN SARAN,Judul Bab,1,1,curated,0
+Bab III Metodologi Penelitian,Judul Bab,1,1,curated,0
+BAB 1 PENDAHULUAN,Judul Bab,0,0,curated,0
+BAB 2 LANDASAN TEORI,Judul Bab,0,0,curated,0
+BAB 3 METODOLOGI,Judul Bab,0,0,curated,0
+BAB 4 HASIL DAN PENGUJIAN,Judul Bab,0,0,curated,0
+BAB 5 PENUTUP,Judul Bab,0,0,curated,0
+Pendahuluan,Judul Bab,1,1,curated,0
+Landasan Teori,Judul Bab,1,1,curated,0
+Metodologi,Judul Bab,1,1,curated,0
+1.4 Tujuan Penelitian,Sub-bab,1,0,curated,0
+1.5 Manfaat Penelitian,Sub-bab,1,0,curated,0
+2.1 Kajian Pustaka,Sub-bab,1,0,curated,0
+2.2 Dasar Teori,Sub-bab,1,0,curated,0
+2.3 Penelitian Terkait,Sub-bab,1,0,curated,0
+3.3 Tahapan Penelitian,Sub-bab,1,0,curated,0
+3.4 Perancangan Arsitektur Sistem,Sub-bab,1,0,curated,0
+3.5 Pengujian dan Evaluasi,Sub-bab,1,0,curated,0
+4.1 Implementasi Antarmuka,Sub-bab,1,0,curated,0
+4.2 Hasil Pengujian Black-Box,Sub-bab,1,0,curated,0
+4.3 Pembahasan Hasil,Sub-bab,1,0,curated,0
+Latar Belakang Masalah,Sub-bab,1,0,curated,0
+Rumusan dan Batasan Masalah,Sub-bab,1,0,curated,0
+Tujuan dan Manfaat,Sub-bab,1,0,curated,0
+Analisis Kebutuhan Sistem,Sub-bab,1,0,curated,0
+Perancangan Basis Data,Sub-bab,1,0,curated,0
+Evaluasi Kinerja Model,Sub-bab,1,0,curated,0
+2.2.1 Karya Tulis Ilmiah dan Standar Tata Tulis,Sub-sub-bab,1,0,curated,0
+2.2.2 Standar Dokumen Office Open XML,Sub-sub-bab,1,0,curated,0
+2.2.3 Pembobotan TF-IDF dan Klasifikasi SVM,Sub-sub-bab,1,0,curated,0
+2.2.4 Algoritma Damerau-Levenshtein Distance,Sub-sub-bab,1,0,curated,0
+2.2.5 Model Bahasa Statistik Bigram N-Gram,Sub-sub-bab,1,0,curated,0
+3.3.1 Identifikasi Kebutuhan Pengguna,Sub-sub-bab,1,0,curated,0
+3.3.2 Perancangan Cepat Prototipe,Sub-sub-bab,1,0,curated,0
+3.4.1 Ekstraksi Struktur Paragraf OOXML,Sub-sub-bab,1,0,curated,0
+3.4.2 Pemrosesan Machine Learning Lokal,Sub-sub-bab,1,0,curated,0
+3.4.3 Injeksi Konten ke Master Template,Sub-sub-bab,1,0,curated,0
+4.1.1 Implementasi Modul Autentikasi Pengguna,Sub-sub-bab,1,0,curated,0
+4.1.2 Implementasi Halaman Unggah Dokumen,Sub-sub-bab,1,0,curated,0
+4.1.3 Implementasi Layar Review Interaktif,Sub-sub-bab,1,0,curated,0
+4.2.1 Pengujian Akurasi Klasifikasi,Sub-sub-bab,1,0,curated,0
+4.2.2 Pengujian Koreksi Ejaan Bahasa Indonesia,Sub-sub-bab,1,0,curated,0
+4.2.3 Validasi Tata Letak pada Microsoft Word,Sub-sub-bab,1,0,curated,0
+4.2.4 Evaluasi Usability Menggunakan Kuesioner SUS,Sub-sub-bab,1,0,curated,0
+Gambar 1.1. Ilustrasi ketidaksesuaian format naskah mentah,Caption,0,1,curated,0
+Gambar 2.1. Arsitektur pemrosesan dokumen Office Open XML,Caption,0,1,curated,0
+Gambar 3.1. Diagram alir tahapan metode Prototipe,Caption,0,1,curated,0
+Gambar 3.2. Diagram alur arsitektur sistem terintegrasi,Caption,0,1,curated,0
+Gambar 4.1. Tampilan antarmuka unggah dokumen dan review interaktif,Caption,0,1,curated,0
+Gambar 4.2. Grafik perbandingan akurasi model klasifikasi,Caption,0,1,curated,0
+Tabel 2.1. Ringkasan perbandingan penelitian terdahulu,Caption,0,0,curated,0
+Tabel 3.1. Spesifikasi perangkat keras pengembangan,Caption,0,0,curated,0
+Tabel 3.2. Spesifikasi perangkat lunak dan pustaka,Caption,0,0,curated,0
+Tabel 3.3. Aturan pemetaan elemen ke style OOXML KTIS,Caption,0,0,curated,0
+Tabel 4.1. Hasil pengujian fungsional sistem dengan Black-Box,Caption,0,0,curated,0
+Tabel 4.2. Rekapitulasi skor evaluasi model Machine Learning,Caption,0,0,curated,0
+Tabel 4.3. Hasil pemeriksaan validasi tata letak pada Word,Caption,0,0,curated,0
+Potongan Kode Program 4.1. Fungsi pembacaan blok XML paragraf,Caption,0,0,curated,0
+Potongan Kode Program 4.2. Fungsi injeksi atribut italic OOXML,Caption,0,0,curated,0
+Potongan Kode Program 4.3. Implementasi perhitungan jarak sunting,Caption,0,0,curated,0
+"Brooke, J. (1996). SUS: A quick and dirty usability scale. In Usability Evaluation in Industry (pp. 189-194). Taylor & Francis.",Daftar Pustaka,0,0,curated,0
+"Damerau, F. J. (1964). A technique for computer detection and correction of spelling errors. Communications of the ACM, 7(3), 171-176.",Daftar Pustaka,0,0,curated,0
+"Fahma, A. I., Cholissodin, I., & Perdana, R. S. (2018). Identifikasi kesalahan penulisan kata pada dokumen berbahasa Indonesia menggunakan N-gram dan Levenshtein Distance. JPTIIK, 2(1), 53-62.",Daftar Pustaka,0,0,curated,0
+"Hidayat, S., Napitupulu, H., & Gusriani, N. (2024). Penerapan model Support Vector Machine pada kasus klasifikasi teks. SISINFO, 6(2), 112-120.",Daftar Pustaka,0,0,curated,0
+"Kusuma, A. T., & Ratnasari, C. I. (2023). Comparison of spell correction in Bahasa Indonesia: Peter Norvig, LSTM, and N-gram. JIKO, 6(3), 214-220.",Daftar Pustaka,0,0,curated,0
+"Manning, C. D., Raghavan, P., & Schutze, H. (2008). Introduction to Information Retrieval. Cambridge University Press.",Daftar Pustaka,0,0,curated,0
+"Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., & Duchesnay, E. (2011). Scikit-learn: Machine Learning in Python. Journal of Machine Learning Research, 12, 2825-2830.",Daftar Pustaka,0,0,curated,0
+"Pressman, R. S., & Maxim, B. R. (2020). Software Engineering: A Practitioner's Approach (9th ed.). McGraw-Hill Education.",Daftar Pustaka,0,0,curated,0
+"Santoso, P., Yuliawati, P., Shalahuddin, R., & Wibawa, A. P. (2019). Damerau Levenshtein Distance for Indonesian Spelling Correction. Jurnal Informatika UAD.",Daftar Pustaka,0,0,curated,0
+"Sommerville, I. (2016). Software Engineering (10th ed.). Pearson Education.",Daftar Pustaka,0,0,curated,0
+"Wahyudi, T., Rudiman, & Verdikha, N. A. (2024). Klasifikasi sentimen menggunakan ekstraksi fitur TF-IDF dan metode Support Vector Machine (SVM). Jurnal Teknologi Informasi, 18(2), 45-54.",Daftar Pustaka,0,0,curated,0
+Bab I Pendahuluan,Judul Bab,0,0,laporan_ktis,1
+Latar Belakang,Sub-bab,0,0,laporan_ktis,1
+Rumusan Masalah,Sub-bab,0,0,laporan_ktis,1
+Batasan Masalah,Sub-bab,0,0,laporan_ktis,1
+"Agar penelitian tetap terarah, ruang lingkup permasalahan dibatasi pada hal-hal berikut:",Paragraf Isi,1,0,laporan_ktis,1
+Tujuan,Sub-bab,0,0,laporan_ktis,1
+1. Merancang dan membangun aplikasi web berfitur autentikasi multiperan (Mahasiswa dan Admin) untuk mengotomatisasi pemformatan dokumen karya tulis ilmiah dari berkas .docx mentah.,Paragraf Isi,1,0,laporan_ktis,1
+Manfaat,Sub-bab,0,0,laporan_ktis,1
+"1. Manfaat Teoretis: Memberikan rujukan ilmiah mengenai integrasi klasifikasi teks berbasis Machine Learning lokal, koreksi ejaan statistik N-Gram, dan manipulasi struktur Office Open XML untuk standarisasi dokumen akademik.",Paragraf Isi,1,0,laporan_ktis,1
+3. Manfaat Praktis bagi Program Studi: Menyediakan sarana pengelolaan master template KTIS terpusat guna menjaga konsistensi format penulisan karya ilmiah mahasiswa.,Paragraf Isi,1,0,laporan_ktis,1
+Bab II Landasan Teori,Judul Bab,0,0,laporan_ktis,1
+Kajian Pustaka,Sub-bab,0,0,laporan_ktis,1
+Tabel 2.1. Ringkasan penelitian terkait,Caption,0,0,laporan_ktis,1
+Dasar Teori,Sub-bab,0,0,laporan_ktis,1
+Karya Tulis Ilmiah dan Standar Tata Tulis (KTIS),Sub-sub-bab,0,0,laporan_ktis,1
+Office Open XML (OOXML),Sub-sub-bab,0,0,laporan_ktis,1
+TF-IDF dan Klasifikasi Support Vector Machine (SVM),Sub-sub-bab,0,0,laporan_ktis,1
+Damerau-Levenshtein Distance dan Model N-Gram,Sub-sub-bab,0,0,laporan_ktis,1
+Metode Pengembangan Prototipe,Sub-sub-bab,0,0,laporan_ktis,1
+Bab III Metodologi,Judul Bab,0,0,laporan_ktis,1
+Tempat dan Waktu Penelitian,Sub-bab,0,0,laporan_ktis,1
+Alat dan Bahan,Sub-bab,0,0,laporan_ktis,1
+Tabel 3.1. Spesifikasi perangkat keras yang digunakan dalam penelitian,Caption,0,0,laporan_ktis,1
+Tabel 3.2. Spesifikasi perangkat lunak dan pustaka pengembangan sistem,Caption,0,0,laporan_ktis,1
+Tahapan Penelitian (Metode Prototipe),Sub-bab,0,0,laporan_ktis,1
+Gambar 3.1. Diagram alur metode Prototipe pada pengembangan sistem,Caption,0,0,laporan_ktis,1
+Arsitektur dan Alur Pemrosesan Sistem,Sub-bab,0,0,laporan_ktis,1
+Gambar 3.2. Diagram alur arsitektur pemrosesan format KTIS dan koreksi ejaan berbasis Machine Learning lokal dan OOXML,Caption,0,0,laporan_ktis,1
+Metode Klasifikasi Struktur Dokumen (TF-IDF dan SVM),Sub-bab,0,0,laporan_ktis,1
+"di mana ft,d merupakan frekuensi kemunculan kata t pada blok d, N adalah jumlah total blok dalam dataset, dan dft adalah jumlah blok yang mengandung kata t. Vektor TF-IDF tersebut digabungkan dengan fitur XML paragraf (jumlah kata, rasio huruf kapital, status cetak tebal, dan perataan tengah) membentuk vektor fitur gabungan x. Selanjutnya, algoritma Support Vector Machine (SVM) menentukan kelas struktur blok (Judul Bab, Sub-bab, Sub-sub-bab, Paragraf Isi, Caption, atau Daftar Pustaka) berdasarkan nilai fungsi keputusan hyperplane maksimum sesuai Persamaan (3.2) (Hidayat dkk., 2024; Nabil dkk., 2026):",Paragraf Isi,1,0,laporan_ktis,1
+(3.2),Paragraf Isi,1,0,laporan_ktis,1
+Metode Koreksi Ejaan dan Standardisasi Kata,Sub-bab,0,0,laporan_ktis,1
+"dengan biaya substitusi c = 0 jika ai = bj dan c = 1 jika ai ≠ bj, serta operasi transposisi berlaku apabila i, j > 1, ai = bj−1, dan ai−1 = bj. Untuk mengurutkan kandidat terbaik sekaligus mendeteksi kesalahan kata yang kebetulan baku (real-word error), probabilitas konteks antarkata dihitung menggunakan model bahasa Bigram N-Gram dengan Laplace smoothing pada Persamaan (3.4) (Fahma dkk., 2018; Kusuma & Ratnasari, 2023):",Paragraf Isi,1,0,laporan_ktis,1
+(3.4),Paragraf Isi,1,0,laporan_ktis,1
+Metode Pemetaan dan Injeksi Struktur OOXML,Sub-bab,0,0,laporan_ktis,1
+Tabel 3.3. Pemetaan hasil klasifikasi ke aturan OOXML template KTIS,Caption,0,0,laporan_ktis,1
+Metode Evaluasi dan Pengujian Sistem,Sub-bab,0,0,laporan_ktis,1
+Bab IV Hasil dan Pembahasan,Judul Bab,0,0,laporan_ktis,1
+Hasil Implementasi Sistem,Sub-bab,0,0,laporan_ktis,1
+Antarmuka Aplikasi dan Autentikasi Pengguna,Sub-sub-bab,0,0,laporan_ktis,1
+Gambar 4.1. Antarmuka unggah dokumen dan review interaktif sistem,Caption,0,0,laporan_ktis,1
+Implementasi Modul Ekstraksi dan Injeksi OOXML,Sub-sub-bab,0,0,laporan_ktis,1
+Potongan Kode Program 4.1. Fungsi ekstraksi blok paragraf dan ciri XML dari berkas .docx,Caption,0,0,laporan_ktis,1
+Potongan Kode Program 4.2. Fungsi penambahan node run dengan atribut cetak miring OOXML,Caption,0,0,laporan_ktis,1
+Implementasi Modul Machine Learning Lokal,Sub-sub-bab,0,0,laporan_ktis,1
+Hasil Pengujian Sistem,Sub-bab,0,0,laporan_ktis,1
+Pengujian Fungsional (Black-Box Testing),Sub-sub-bab,0,0,laporan_ktis,1
+Tabel 4.1. Hasil pengujian fungsional (Black-Box) sistem,Caption,0,0,laporan_ktis,1
+Pengujian Kinerja Model Klasifikasi dan Koreksi Ejaan,Sub-sub-bab,0,0,laporan_ktis,1
+Tabel 4.2. Hasil evaluasi kinerja model Machine Learning dan NLP,Caption,0,0,laporan_ktis,1
+Validasi Tata Letak KTIS dan Evaluasi Pengguna,Sub-sub-bab,0,0,laporan_ktis,1
+Tabel 4.3. Hasil validasi kesesuaian parameter tata letak KTIS,Caption,0,0,laporan_ktis,1
+Pembahasan,Sub-bab,0,0,laporan_ktis,1
+Bab V Penutup,Judul Bab,0,0,laporan_ktis,1
+Kesimpulan,Sub-bab,0,0,laporan_ktis,1
+Saran,Sub-bab,0,0,laporan_ktis,1
+Daftar Pustaka,Judul Bab,0,0,laporan_ktis,1
+Dasar Teori 1,Sub-bab,0,0,template_ktis,1
+Judul Sub-sub Bab 1,Sub-sub-bab,0,0,template_ktis,1
+Judul Sub-sub Bab 2,Sub-sub-bab,0,0,template_ktis,1
+Gambar 3.1. Contoh bagan yang menjabarkan mengenai langkah-langkah dalam penelitian/pengerjaan tugas akhir.,Caption,0,0,template_ktis,1
+Hasil Eksperimen 1,Sub-bab,0,0,template_ktis,1
+Potongan Kode Program 4.1. Deklarasi pada docker-bake.hcl,Caption,0,0,template_ktis,1
+1.1 Latar Belakang,Sub-bab,0,0,u.PDF,1
+1.2 Rumusan Masalah,Sub-bab,0,0,u.PDF,1
+1.3 Batasan Masalah,Sub-bab,0,0,u.PDF,1
+1.4 Tujuan,Sub-bab,0,0,u.PDF,1
+1.5 Manfaat,Sub-bab,0,0,u.PDF,1
+2.1 Penelitian Terkait,Sub-bab,0,0,u.PDF,1
+Tabel 2-1 Ringkasan Penelitian,Caption,0,0,u.PDF,1
+2.2 People pleasing,Sub-bab,0,0,u.PDF,1
+Gambar 2-1 People pleasing,Caption,0,0,u.PDF,1
+2.2.1 Definisi dan Karakteristik,Sub-sub-bab,0,0,u.PDF,1
+2.2.2 Ciri-ciri People pleasing,Sub-sub-bab,0,0,u.PDF,1
+2.2.3 Self-boundaries sebagai Kunci Pencegahan,Sub-sub-bab,0,0,u.PDF,1
+2.2.4 People pleasing dalam Konteks Game,Sub-sub-bab,0,0,u.PDF,1
+2.3 Burnout (Kelelahan Mental),Sub-bab,0,0,u.PDF,1
+2.3.1 Tiga Dimensi Utama Burnout,Sub-sub-bab,0,0,u.PDF,1
+"2.3.2 Burnout dalam Game ""Iya.""",Sub-sub-bab,0,0,u.PDF,1
+2.4 Self-Esteem (Harga Diri),Sub-bab,0,0,u.PDF,1
+2.4.1 Self-Esteem dalam Game,Sub-sub-bab,0,0,u.PDF,1
+2.5 Assertiveness (Perilaku Asertif),Sub-bab,0,0,u.PDF,1
+2.5.1 Assertiveness dan People pleasing,Sub-sub-bab,0,0,u.PDF,1
+2.6 Visual Novel,Sub-bab,0,0,u.PDF,1
+Gambar 2-2 Contoh Visual Novel dennen14.itch.io/boxes-blank-canvas,Caption,0,0,u.PDF,1
+2.6.1 Karakteristik Visual Novel,Sub-sub-bab,0,0,u.PDF,1
+2.6.2 Visual Novel sebagai Media Simulasi Psikologis,Sub-sub-bab,0,0,u.PDF,1
+2.7 Ren'Py Visual Novel Engine,Sub-bab,0,0,u.PDF,1
+Gambar 2-3 Logo Ren'Py,Caption,0,0,u.PDF,1
+2.7.1 Kelebihan Ren'Py,Sub-sub-bab,0,0,u.PDF,1
+2.8 Resisted User Interface sebagai Mekanik Game,Sub-bab,0,0,u.PDF,1
+2.8.1 Definisi Friction UI,Sub-sub-bab,0,0,u.PDF,1
+"2.8.2 Implementasi Resisted UI dalam Game ""Iya.""",Sub-sub-bab,0,0,u.PDF,1
+2.9 User Experience Questionnaire (UEQ),Sub-bab,0,0,u.PDF,1
+2.9.1 Enam Dimensi UEQ,Sub-sub-bab,0,0,u.PDF,1
+2.9.2 UEQ Dalam Konteks “Iya.”,Sub-sub-bab,0,0,u.PDF,1
+2.10 Multimedia Development Life Cycle (MDLC),Sub-bab,0,0,u.PDF,1
+Gambar 2-4 MDLC www.researchgate.net,Caption,0,0,u.PDF,1
+2.10.1 Enam Tahap MDLC,Sub-sub-bab,0,0,u.PDF,1
+2.11 Teknik Pernapasan 4-7-8,Sub-bab,0,0,u.PDF,1
+2.11.1 Implementasi dalam Game,Sub-sub-bab,0,0,u.PDF,1
+3.1 Tempat dan Waktu Penelitian,Sub-bab,0,0,u.PDF,1
+3.2 Alat dan Bahan,Sub-bab,0,0,u.PDF,1
+3.2.1 Spesifikasi Perangkat Keras,Sub-sub-bab,0,0,u.PDF,1
+Tabel 3-1 Spesifikasi Perangkat Keras,Caption,0,0,u.PDF,1
+3.2.2 Spesifikasi Perangkat Lunak,Sub-sub-bab,0,0,u.PDF,1
+Tabel 3-2 Spesifikasi Perangkat Lunak,Caption,0,0,u.PDF,1
+3.3 Instrumen Penelitian,Sub-bab,0,0,u.PDF,1
+3.3.1 Validasi Ahli,Sub-sub-bab,0,0,u.PDF,1
+3.3.2 Kuesioner Mahasiswa,Sub-sub-bab,0,0,u.PDF,1
+4.1 Hasil Pra-Survey,Sub-bab,0,0,u.PDF,1
+4.1.1 Karakteristik Responden,Sub-sub-bab,0,0,u.PDF,1
+Tabel 4-1 Karakteristik Responden Pra-Survei,Caption,0,0,u.PDF,1
+4.1.2 Temuan Utama,Sub-sub-bab,0,0,u.PDF,1
+Tabel 4-2 Temuan Utama Pra-Survei,Caption,0,0,u.PDF,1
+4.1.3 Kecenderungan Perilaku People pleasing,Sub-sub-bab,0,0,u.PDF,1
+Tabel 4-3 Distribusi Jawaban Pertanyaan Skala Likert,Caption,0,0,u.PDF,1
+4.1.4 Visualisasi Data Pra-Survey,Sub-sub-bab,0,0,u.PDF,1
+Gambar 4-1 Diagram Dampak Mental Akibat Terlalu Banyak Membantu,Caption,0,0,u.PDF,1
+Gambar 4-2 Diagram Tingkat Stres Akibat Ekspektasi Orang Lain,Caption,0,0,u.PDF,1
+Gambar 4-3 Diagram Kebutuhan Media Simulasi,Caption,0,0,u.PDF,1
+4.1.5 Kesimpulan Pra-Survey,Sub-sub-bab,0,0,u.PDF,1
+4.2 Hasil Penerapan Metodologi Pengembangan (MDLC),Sub-bab,0,0,u.PDF,1
+Gambar 4-4 Bagan Metodologi MDLC,Caption,0,0,u.PDF,1
+4.2.1 Concept (Konsep),Sub-sub-bab,0,0,u.PDF,1
+4.2.2 Design (Perancangan),Sub-sub-bab,0,0,u.PDF,1
+Gambar 4-4 Flowchart Alur Game “Iya.” (Multiple Endings),Caption,0,0,u.PDF,1
+Gambar 4-5 Flowchart Sistem Keputusan (Resisted UI),Caption,0,0,u.PDF,1
+Gambar 4-6 Diagram Struktur Variabel & Pengaruhnya,Caption,0,0,u.PDF,1
+4.2.3 Material Collecting (Pengumpulan Bahan),Sub-sub-bab,0,0,u.PDF,1
+Gambar 4-7 Kolase Sprite Karakter Irham (Rumahan),Caption,0,0,u.PDF,1
+Gambar 4-8 Kolase Sprite Karakter Irham (Kemeja),Caption,0,0,u.PDF,1
+Gambar 4-9 Kolase Sprite Karakter Kevin,Caption,0,0,u.PDF,1
+Gambar 4-10 Kolase Sprite Karakter Siska,Caption,0,0,u.PDF,1
+Gambar 4-11 Kolase Sprite Karakter Kakak,Caption,0,0,u.PDF,1
+Gambar 4-12 Kolase Sprite Karakter Bidadari Bijak,Caption,0,0,u.PDF,1
+Tabel 4-4 Backgroumd,Caption,0,0,u.PDF,1
+Tabel 4-5 Aset Lainnya,Caption,0,0,u.PDF,1
+4.2.4 Assembly (Pembuatan),Sub-sub-bab,0,0,u.PDF,1
+Potongan Kode Program 4-1 Sistem Konfirmasi Dua Tahap,Caption,0,0,u.PDF,1
+Potongan Kode Program 4-2 Sistem QTE,Caption,0,0,u.PDF,1
+4.2.5 Testing (Pengujian),Sub-sub-bab,0,0,u.PDF,1
+4.2.6 Distribution,Sub-sub-bab,0,0,u.PDF,1
+4.3 Hasil Pengembangan Game,Sub-bab,0,0,u.PDF,1
+4.3.1 Spesifikasi Game,Sub-sub-bab,0,0,u.PDF,1
+Tabel 4-6 Spesifikasi Game,Caption,0,0,u.PDF,1
+4.3.2 Tampilan Main Menu,Sub-sub-bab,0,0,u.PDF,1
+Gambar 4-13 Main Menu,Caption,0,0,u.PDF,1
+4.3.3 Sistem Status dan Antarmuka Permainan,Sub-sub-bab,0,0,u.PDF,1
+Gambar 4-14 Tampilan Status Bar dan Antarmuka Permainan,Caption,0,0,u.PDF,1
+4.3.4 Alur Cerita dan Branching Choice,Sub-sub-bab,0,0,u.PDF,1
+Gambar 4-15 Tampilan Scene Dilema dengan Pilihan,Caption,0,0,u.PDF,1
+Gambar 4-16 Tampilan Pop-up Konfirmasi (Resisted UI),Caption,0,0,u.PDF,1
+Tabel 4-7 Konsekuensi Setiap Pilihan dalam Game Tindakan Dampak,Caption,0,0,u.PDF,1
+Tabel 4.3 menunjukkan bahwa setiap pilihan pemain memiliki konsekuensi,Caption,0,0,u.PDF,1
+4.3.5 Jurnal Refleksi,Sub-sub-bab,0,0,u.PDF,1
+Gambar 4-17 Tampilan Jurnal Refleksi,Caption,0,0,u.PDF,1
+4.3.6 Quick Time Event (QTE) Panic Attack,Sub-sub-bab,0,0,u.PDF,1
+Gambar 4-18 Tampilan QTE Panic Attack,Caption,0,0,u.PDF,1
+Gambar 4-19 Tampilan Notifikasi Sukses QTE,Caption,0,0,u.PDF,1
+4.3.7 Multiple Endings,Sub-sub-bab,0,0,u.PDF,1
+Gambar 4-20 Tampilan Worst Ending,Caption,0,0,u.PDF,1
+Gambar 4-21 Tampilan Bad Ending,Caption,0,0,u.PDF,1
+Gambar 4-22 Tampilan True Ending,Caption,0,0,u.PDF,1
+Tabel 4-8 Perbandingan Ketiga Ending Game “Iya.” Aspek Worst Ending Bad Ending True Ending,Caption,0,0,u.PDF,1
+4.3.8 Pesan Edukasi pada Setiap Ending,Sub-sub-bab,0,0,u.PDF,1
+4.4 Validasi Ahli (Konsultasi),Sub-bab,0,0,u.PDF,1
+4.5 Pembahasan,Sub-bab,0,0,u.PDF,1
+4.5.1 Efektivitas Game sebagai Media Simulasi,Sub-sub-bab,0,0,u.PDF,1
+4.5.2 Peran Resisted User Interface sebagai Mekanik Game,Sub-sub-bab,0,0,u.PDF,1
+4.5.3 Peran Skill Asertif dan Desain Keputusan Akhir,Sub-sub-bab,0,0,u.PDF,1
+4.5.4 Nilai Edukasi Game,Sub-sub-bab,0,0,u.PDF,1
+4.5.5 Keterbatasan Penelitian,Sub-sub-bab,0,0,u.PDF,1
+4.6 Hasil Kuesioner Evaluasi Game,Sub-bab,0,0,u.PDF,1
+4.6.1 Pengalaman People pleasing Sebelum Bermain Game,Sub-sub-bab,0,0,u.PDF,1
+Tabel 4-9 Hasil Kuesioner – Bagian B: Pengalaman People pleasing,Caption,0,0,u.PDF,1
+4.6.2 Evaluasi User Experience (UEQ),Sub-sub-bab,0,0,u.PDF,1
+Tabel 4-10 Hasil Evaluasi UEQ (skor per dimensi),Caption,0,0,u.PDF,1
+Tabel 4-11 Kualitas Pragmatis vs Hedonis Kualitas Mean,Caption,0,0,u.PDF,1
+Tabel 4-11 menunjukkan perbandingan Kualitas Pragmatis dan Kualitas,Caption,0,0,u.PDF,1
+Gambar 4-23 Chart skor per dimensi Gambar 4-23 memvisualisasikan sebaran skor pada Tabel 4-11 beserta,Caption,0,0,u.PDF,1
+Gambar 4-24 Chart benchmark,Caption,0,0,u.PDF,1
+Gambar 4-24 memposisikan skor tiap dimensi ke dalam zona benchmark,Caption,0,0,u.PDF,1
+4.7 Hasil Uji Efektivitas Pemahaman (Pre-Test & Post-Test),Sub-bab,0,0,u.PDF,1
+4.7.1 Statistik Deskriptif,Sub-sub-bab,0,0,u.PDF,1
+Tabel 4-12 Statistik Deskriptif Skor Pre-Test dan Post-Test N Mean Std.,Caption,0,0,u.PDF,1
+Gambar 4-25 Diagram Peningkatan Rata-rata Nilai Total Gambar 4-25 menyajikan perbandingan performa kumulatif peserta secara,Caption,0,0,u.PDF,1
+4.7.2 Analisis Pemahaman per Topik Pertanyaan,Sub-sub-bab,0,0,u.PDF,1
+Tabel 4-13 Persentase Jawaban Benar per Pertanyaan,Caption,0,0,u.PDF,1
+Gambar 4-26 Diagram Perbandingan Persentase Jawaban Benar per Pertanyaan Gambar ini menunjukkan rincian perbandingan performa untuk setiap butir,Caption,0,0,u.PDF,1
+4.7.3 Uji Normalitas dan Uji Beda,Sub-sub-bab,0,0,u.PDF,1
+Tabel 4-14 Hasil Uji Beda,Caption,0,0,u.PDF,1
+4.7.4 N-Gain Score,Sub-sub-bab,0,0,u.PDF,1
+Tabel 4-15 Distribusi Kategori N-Gain Kategori Kriteria Jumlah Responden Persentase,Caption,0,0,u.PDF,1
+4.7.5 Interpretasi,Sub-sub-bab,0,0,u.PDF,1
+5.1 Kesimpulan,Sub-bab,0,0,u.PDF,1
+5.2 Saran,Sub-bab,0,0,u.PDF,1
+DAFTAR PUSTAKA,Judul Bab,0,0,u.PDF,1
+BAB I PENDAHULUAN,Judul Bab,0,0,curated,1
+BAB II TINJAUAN PUSTAKA,Judul Bab,0,0,curated,1
+BAB III METODE PENELITIAN,Judul Bab,0,0,curated,1
+BAB IV IMPLEMENTASI DAN PENGUJIAN,Judul Bab,0,0,curated,1
+BAB V KESIMPULAN DAN SARAN,Judul Bab,0,0,curated,1
+Bab III Metodologi Penelitian,Judul Bab,0,0,curated,1
+BAB 1 PENDAHULUAN,Judul Bab,0,0,curated,1
+BAB 2 LANDASAN TEORI,Judul Bab,0,0,curated,1
+BAB 3 METODOLOGI,Judul Bab,0,0,curated,1
+BAB 4 HASIL DAN PENGUJIAN,Judul Bab,0,0,curated,1
+BAB 5 PENUTUP,Judul Bab,0,0,curated,1
+Pendahuluan,Judul Bab,0,0,curated,1
+Landasan Teori,Judul Bab,0,0,curated,1
+Metodologi,Judul Bab,0,0,curated,1
+1.4 Tujuan Penelitian,Sub-bab,0,0,curated,1
+1.5 Manfaat Penelitian,Sub-bab,0,0,curated,1
+2.1 Kajian Pustaka,Sub-bab,0,0,curated,1
+2.2 Dasar Teori,Sub-bab,0,0,curated,1
+2.3 Penelitian Terkait,Sub-bab,0,0,curated,1
+3.3 Tahapan Penelitian,Sub-bab,0,0,curated,1
+3.4 Perancangan Arsitektur Sistem,Sub-bab,0,0,curated,1
+3.5 Pengujian dan Evaluasi,Sub-bab,0,0,curated,1
+4.1 Implementasi Antarmuka,Sub-bab,0,0,curated,1
+4.2 Hasil Pengujian Black-Box,Sub-bab,0,0,curated,1
+4.3 Pembahasan Hasil,Sub-bab,0,0,curated,1
+Latar Belakang Masalah,Sub-bab,0,0,curated,1
+Rumusan dan Batasan Masalah,Sub-bab,0,0,curated,1
+Tujuan dan Manfaat,Sub-bab,0,0,curated,1
+Analisis Kebutuhan Sistem,Sub-bab,0,0,curated,1
+Perancangan Basis Data,Sub-bab,0,0,curated,1
+Evaluasi Kinerja Model,Sub-bab,0,0,curated,1
+2.2.1 Karya Tulis Ilmiah dan Standar Tata Tulis,Sub-sub-bab,0,0,curated,1
+2.2.2 Standar Dokumen Office Open XML,Sub-sub-bab,0,0,curated,1
+2.2.3 Pembobotan TF-IDF dan Klasifikasi SVM,Sub-sub-bab,0,0,curated,1
+2.2.4 Algoritma Damerau-Levenshtein Distance,Sub-sub-bab,0,0,curated,1
+2.2.5 Model Bahasa Statistik Bigram N-Gram,Sub-sub-bab,0,0,curated,1
+3.3.1 Identifikasi Kebutuhan Pengguna,Sub-sub-bab,0,0,curated,1
+3.3.2 Perancangan Cepat Prototipe,Sub-sub-bab,0,0,curated,1
+3.4.1 Ekstraksi Struktur Paragraf OOXML,Sub-sub-bab,0,0,curated,1
+3.4.2 Pemrosesan Machine Learning Lokal,Sub-sub-bab,0,0,curated,1
+3.4.3 Injeksi Konten ke Master Template,Sub-sub-bab,0,0,curated,1
+4.1.1 Implementasi Modul Autentikasi Pengguna,Sub-sub-bab,0,0,curated,1
+4.1.2 Implementasi Halaman Unggah Dokumen,Sub-sub-bab,0,0,curated,1
+4.1.3 Implementasi Layar Review Interaktif,Sub-sub-bab,0,0,curated,1
+4.2.1 Pengujian Akurasi Klasifikasi,Sub-sub-bab,0,0,curated,1
+4.2.2 Pengujian Koreksi Ejaan Bahasa Indonesia,Sub-sub-bab,0,0,curated,1
+4.2.3 Validasi Tata Letak pada Microsoft Word,Sub-sub-bab,0,0,curated,1
+4.2.4 Evaluasi Usability Menggunakan Kuesioner SUS,Sub-sub-bab,0,0,curated,1
+Gambar 1.1. Ilustrasi ketidaksesuaian format naskah mentah,Caption,0,0,curated,1
+Gambar 2.1. Arsitektur pemrosesan dokumen Office Open XML,Caption,0,0,curated,1
+Gambar 3.1. Diagram alir tahapan metode Prototipe,Caption,0,0,curated,1
+Gambar 3.2. Diagram alur arsitektur sistem terintegrasi,Caption,0,0,curated,1
+Gambar 4.1. Tampilan antarmuka unggah dokumen dan review interaktif,Caption,0,0,curated,1
+Gambar 4.2. Grafik perbandingan akurasi model klasifikasi,Caption,0,0,curated,1
+Tabel 2.1. Ringkasan perbandingan penelitian terdahulu,Caption,0,0,curated,1
+Tabel 3.1. Spesifikasi perangkat keras pengembangan,Caption,0,0,curated,1
+Tabel 3.2. Spesifikasi perangkat lunak dan pustaka,Caption,0,0,curated,1
+Tabel 3.3. Aturan pemetaan elemen ke style OOXML KTIS,Caption,0,0,curated,1
+Tabel 4.1. Hasil pengujian fungsional sistem dengan Black-Box,Caption,0,0,curated,1
+Tabel 4.2. Rekapitulasi skor evaluasi model Machine Learning,Caption,0,0,curated,1
+Tabel 4.3. Hasil pemeriksaan validasi tata letak pada Word,Caption,0,0,curated,1
+Potongan Kode Program 4.1. Fungsi pembacaan blok XML paragraf,Caption,0,0,curated,1
+Potongan Kode Program 4.2. Fungsi injeksi atribut italic OOXML,Caption,0,0,curated,1
+Potongan Kode Program 4.3. Implementasi perhitungan jarak sunting,Caption,0,0,curated,1

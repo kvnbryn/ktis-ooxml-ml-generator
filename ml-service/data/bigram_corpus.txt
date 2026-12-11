@@ -1,0 +1,884 @@
+RANCANG BANGUN APLIKASI WEB GENERATOR FORMAT DOKUMEN KARYA TULIS ILMIAH DENGAN KOREKSI EJAAN BERBASIS MACHINE LEARNING DAN OOXML
+RANCANG BANGUN APLIKASI WEB GENERATOR FORMAT DOKUMEN KARYA TULIS ILMIAH DENGAN KOREKSI EJAAN BERBASIS MACHINE LEARNING DAN OOXML
+Disusun sebagai salah satu syarat untuk memperoleh gelar Sarjana Komputer pada Program Studi Teknik Informatika di Jurusan Teknik Informatika Fakultas Teknik Universitas Sam Ratulangi
+Ir. Alwin M. Sambul, S.T., M.Eng., Ph.D.
+Prof. Dr. Eng. Ir. Liany Amelia Hendratta, M.Si.
+Penulisan karya tulis ilmiah mahasiswa menuntut kepatuhan terhadap pedoman tata tulis resmi, mulai dari ukuran margin, jenis huruf, spasi, pemisahan penomoran halaman, hingga ketepatan ejaan bahasa Indonesia sesuai kaidah baku. Penyusunan format secara manual pada perangkat lunak pengolah kata sering menimbulkan ketidakkonsistenan tata letak serta kesalahan penulisan kata. Penelitian ini merancang dan membangun aplikasi web generator format dokumen karya tulis ilmiah dengan koreksi ejaan berbasis Machine Learning lokal dan manipulasi Office Open XML (OOXML) tanpa bergantung pada API kecerdasan buatan pihak ketiga. Sistem dikembangkan menggunakan metode Prototipe dengan masukan berupa berkas .docx yang diekstraksi menggunakan JSZip dan xmldom. Klasifikasi struktur bagian dokumen dilakukan menggunakan pembobotan TF-IDF dan algoritma Support Vector Machine (SVM), sedangkan koreksi ejaan dan kata tidak baku menerapkan Damerau-Levenshtein Distance, kamus KBBI, serta model bahasa statistik N-Gram sebelum naskah disuntikkan ke dalam master template KTIS. Dengan integrasi pemrosesan Machine Learning lokal dan rekayasa struktur OOXML tersebut, sistem mampu menghasilkan berkas .docx yang mematuhi standar tata letak dan kaidah ejaan secara konsisten.
+Kata Kunci: Karya Tulis Ilmiah, Koreksi Ejaan, Machine Learning, OOXML
+Keywords: Document Formatting, Machine Learning, OOXML, Scientific Paper, Spelling Correction
+Puji dan syukur penulis panjatkan ke hadirat Tuhan Yang Maha Esa atas kasih, penyertaan, dan anugerah-Nya sehingga penulis dapat menyelesaikan laporan Tugas Akhir berjudul Rancang Bangun Aplikasi Web Generator Format Dokumen Karya Tulis Ilmiah dengan Koreksi Ejaan Berbasis Machine Learning dan OOXML.
+Dalam proses penyusunan penelitian dan laporan Tugas Akhir ini, penulis menyampaikan terima kasih yang sebesar-besarnya kepada:
+Prof. Dr. Eng. Ir. Liany Amelia Hendratta, M.Si., selaku Dekan Fakultas Teknik Universitas Sam Ratulangi;
+Ir. Alwin M. Sambul, S.T., M.Eng., Ph.D., selaku Ketua Jurusan Teknik Elektro;
+Virginia Tulenan, S.Kom., M.Kom., selaku Koordinator Program Studi S1 Teknik Informatika;
+Ir. Yaulie D.Y. Rindengan, S.T., M.Sc., M.M., selaku Pembimbing I yang telah meluangkan waktu, memberikan arahan, masukan, serta bimbingan selama penyusunan Tugas Akhir ini;
+, selaku Pembimbing II yang turut memberikan bimbingan dan saran penyempurnaan; serta
+Kedua orang tua tercinta serta rekan-rekan mahasiswa yang senantiasa memberikan doa dan dukungan.
+Penulis menyadari bahwa laporan ini masih memiliki kekurangan karena keterbatasan kemampuan penulis. Oleh karena itu, kritik dan saran yang membangun sangat penulis harapkan demi penyempurnaan karya ini.
+2.2.1 Karya Tulis Ilmiah dan Standar Tata Tulis (KTIS) 7
+2.2.3 TF-IDF dan Klasifikasi Support Vector Machine (SVM) 7
+2.2.4 Damerau-Levenshtein Distance dan Model N-Gram 8
+3.5 Metode Klasifikasi Struktur Dokumen (TF-IDF dan SVM) 11
+3.6 Metode Koreksi Ejaan dan Standardisasi Kata 12
+3.7 Metode Pemetaan dan Injeksi Struktur OOXML 13
+4.1.2 Implementasi Modul Ekstraksi dan Injeksi OOXML 14
+4.2.2 Pengujian Kinerja Model Klasifikasi dan Koreksi Ejaan 16
+4.2.3 Validasi Tata Letak KTIS dan Evaluasi Pengguna 16
+Tabel 3.1. Spesifikasi perangkat keras yang digunakan dalam penelitian 9
+Tabel 3.2. Spesifikasi perangkat lunak dan pustaka pengembangan sistem 9
+Tabel 3.3. Pemetaan hasil klasifikasi ke aturan OOXML template KTIS 13
+Tabel 4.1. Hasil pengujian fungsional (Black-Box) sistem 16
+Tabel 4.2. Hasil evaluasi kinerja model Machine Learning dan NLP 16
+Tabel 4.3. Hasil validasi kesesuaian parameter tata letak KTIS 17
+Gambar 3.1. Diagram alur metode Prototipe pada pengembangan sistem 10
+Gambar 3.2. Diagram alur arsitektur pemrosesan format KTIS dan koreksi ejaan berbasis Machine Learning lokal dan OOXML 11
+Gambar 4.1. Antarmuka unggah dokumen dan review interaktif sistem 14
+Potongan Kode Program 4.1. Fungsi ekstraksi blok paragraf dan ciri XML dari berkas .docx 14
+Potongan Kode Program 4.2. Fungsi penambahan node run dengan atribut cetak miring OOXML 15
+Penyusunan karya tulis ilmiah mahasiswa di lingkungan perguruan tinggi menuntut kepatuhan ketat terhadap pedoman tata tulis resmi yang telah ditetapkan oleh fakultas maupun program studi. Pedoman Karya Tulis Ilmiah dan Skripsi (KTIS) mengatur secara rinci aspek tata letak dokumen, seperti ukuran kertas A4, batas tepi (margin) halaman, jenis dan ukuran huruf, jarak spasi baris, pemisahan penomoran halaman angka Romawi dan angka Arab melalui section break, penulisan caption tabel maupun gambar, hingga kewajiban mencetak miring (italic) setiap istilah asing. Dalam praktiknya, banyak mahasiswa mengalami kendala teknis ketika menyusun dan menyesuaikan tata letak laporan secara manual pada perangkat lunak pengolah kata, terutama saat menggabungkan bagian naskah dari berbagai berkas atau menyunting dokumen berhalaman banyak.
+Selain permasalahan tata letak, kualitas kebahasaan dalam laporan ilmiah mahasiswa juga sering memuat kesalahan penulisan kata (typographical error atau typo), penggunaan kata tidak baku menurut Kamus Besar Bahasa Indonesia (KBBI), kesalahan pemisahan kata depan dengan imbuhan, serta istilah bahasa asing yang tidak dicetak miring (Fahma dkk., 2018; Wibawa dkk., 2020). Pendekatan aplikasi bantu yang mengharuskan pengguna mengisi formulir web secara manual dinilai kurang efektif apabila pengguna tetap harus menyalin paragraf dan mengunggah gambar satu per satu secara terpisah. Oleh karena itu, dibutuhkan sistem yang memungkinkan pengguna mengunggah berkas naskah mentah berformat .docx yang masih belum terstruktur untuk kemudian dianalisis dan ditata ulang secara otomatis.
+Berkas dokumen pengolah kata modern berekstensi .docx dibangun di atas standar Office Open XML (OOXML) yang menyimpan seluruh teks, metadata gaya (style), struktur halaman, dan media gambar dalam kontainer terkompresi (Ecma International, 2021). Dengan membedah struktur OOXML secara langsung tanpa bergantung pada layanan API kecerdasan buatan pihak ketiga, sistem dapat mengekstrak isi serta ciri tata letak paragraf, mengklasifikasikan peran struktural dokumen menggunakan metode Machine Learning lokal seperti Term Frequency-Inverse Document Frequency (TF-IDF) dan Support Vector Machine (SVM) (Hidayat dkk., 2024; Wahyudi dkk., 2024), serta melakukan koreksi ejaan lokal berbasis Damerau-Levenshtein Distance dan model N-Gram (Damerau, 1964; Halim dkk., 2025). Berdasarkan permasalahan tersebut, penelitian ini membangun aplikasi web generator format dokumen karya tulis ilmiah dengan koreksi ejaan berbasis Machine Learning dan manipulasi struktur OOXML.
+Berdasarkan uraian latar belakang, rumusan masalah dalam penelitian ini adalah sebagai berikut:
+1. Bagaimana mengekstrak naskah mentah berformat .docx dan mengklasifikasikan struktur bagian dokumen karya tulis ilmiah menggunakan Machine Learning lokal (TF-IDF dan Support Vector Machine) tanpa API pihak ketiga?
+2. Bagaimana menerapkan mekanisme koreksi ejaan (typo), kata tidak baku sesuai KBBI, dan penandaan istilah asing secara lokal menggunakan Damerau-Levenshtein Distance dan model N-Gram?
+3. Bagaimana memetakan dan menyuntikkan hasil klasifikasi struktur beserta media gambar ke dalam master template KTIS menggunakan manipulasi langsung struktur OOXML?
+Agar penelitian tetap terarah, ruang lingkup permasalahan dibatasi pada hal-hal berikut:
+1. Dokumen masukan berupa berkas .docx berbahasa Indonesia dengan teks yang dapat disunting (editable text), bukan berkas hasil pindai gambar atau PDF.
+2. Naskah masukan memiliki pemisahan antarparagraf yang logis sehingga sistem dapat mengklasifikasikan peran blok teks tanpa menyusun ulang kalimat yang teracak secara semantik.
+3. Koreksi teks difokuskan pada kesalahan penulisan kata (typo), real-word error berbasis konteks ilmiah, kata tidak baku KBBI, pemisahan kata depan, serta cetak miring istilah asing, dan tidak mengubah substansi atau kebenaran fakta kalimat penulis.
+4. Seluruh pemrosesan Machine Learning dan pemrosesan bahasa alami dijalankan secara lokal tanpa menggunakan API kecerdasan buatan pihak ketiga.
+5. Penataan tata letak mengacu pada master template standar KTIS Fakultas Teknik Universitas Sam Ratulangi yang dikelola oleh pengguna Admin.
+6. Sistem dilengkapi antarmuka review interaktif (human-in-the-loop) agar pengguna dapat memverifikasi hasil klasifikasi struktur serta saran koreksi kata sebelum dokumen akhir dihasilkan.
+Tujuan yang dicapai melalui tugas akhir ini adalah:
+1. Merancang dan membangun aplikasi web berfitur autentikasi multiperan (Mahasiswa dan Admin) untuk mengotomatisasi pemformatan dokumen karya tulis ilmiah dari berkas .docx mentah.
+2. Mengimplementasikan model Machine Learning lokal (TF-IDF dan SVM) untuk mengklasifikasikan bagian struktur dokumen serta metode Damerau-Levenshtein Distance dan N-Gram untuk koreksi ejaan bahasa Indonesia.
+3. Menerapkan mesin injeksi struktur OOXML untuk menghasilkan dokumen .docx yang mematuhi aturan tata letak, style, dan penomoran halaman standar KTIS.
+Penelitian ini memberikan kontribusi teoretis maupun praktis sebagai berikut:
+1. Manfaat Teoretis: Memberikan rujukan ilmiah mengenai integrasi klasifikasi teks berbasis Machine Learning lokal, koreksi ejaan statistik N-Gram, dan manipulasi struktur Office Open XML untuk standarisasi dokumen akademik.
+2. Manfaat Praktis bagi Mahasiswa: Mempercepat proses penataan tata letak laporan tugas akhir agar sesuai standar KTIS serta meminimalkan kesalahan ejaan sebelum diserahkan kepada dosen pembimbing.
+3. Manfaat Praktis bagi Program Studi: Menyediakan sarana pengelolaan master template KTIS terpusat guna menjaga konsistensi format penulisan karya ilmiah mahasiswa.
+Pengembangan sistem pengelolaan dokumen berbasis web dan pemanfaatan standar dokumen terbuka telah banyak dikaji dalam literatur rekayasa perangkat lunak. Suca dan Corrêa da Silva (2013) merancang pendekatan ontologi untuk menjamin portabilitas serta interoperabilitas struktur dokumen digital antara standar OOXML dan ODF tanpa kehilangan elemen presentasi. Pada level aplikasi web, Triyana dan Fianty (2023) mengembangkan sistem manajemen dokumen terpusat untuk menggantikan pengarsipan manual pada institusi pendidikan, sementara Firmansyah dkk. (2024) membangun sistem manajemen surat berbasis web dengan pendekatan keamanan data. Lebih lanjut, Xu dkk. (2020) menunjukkan melalui arsitektur LayoutLM bahwa penggabungan informasi teks dengan ciri tata letak fisik dokumen meningkatkan akurasi pemahaman struktur logis halaman secara signifikan.
+Pada ranah klasifikasi teks berbahasa Indonesia, pendekatan TF-IDF dan Support Vector Machine (SVM) menunjukkan kinerja yang konsisten pada ruang fitur berdimensi tinggi. Sani dkk. (2022) membandingkan algoritma Naive Bayes Classifier dan SVM berbasis TF-IDF pada klasifikasi teks bahasa Indonesia dan menunjukkan keunggulan stabilitas SVM. Temuan serupa diperkuat oleh Wahyudi dkk. (2024) yang memanfaatkan TF-IDF dan SVM untuk klasifikasi opini, Hidayat dkk. (2024) yang mengoptimalkan model SVM multikelas pada kategorisasi dokumen teks, serta Nabil dkk. (2026) yang mengombinasikan TF-IDF (unigram dan bigram) dengan SVM linear kernel untuk klasifikasi teks berbahasa Indonesia secara efisien.
+Adapun pada bidang koreksi ejaan otomatis bahasa Indonesia, Fahma dkk. (2018) menggabungkan Levenshtein Distance untuk pembangkitan kandidat kata dengan Bigram dan cosine similarity pada dokumen skripsi mahasiswa. Santoso dkk. (2019) serta Wibawa dkk. (2020) kemudian menerapkan Damerau-Levenshtein Distance karena penambahan operasi transposisi dua karakter berdekatan dan penanganan variasi spasi terbukti lebih akurat memperbaiki kesalahan ketik manusia. Pendekatan kombinasi metode probabilistik Peter Norvig dan N-Gram turut diteliti oleh Martin dkk. (2021) serta Kusuma dan Ratnasari (2023), yang membandingkan Peter Norvig, LSTM, dan N-Gram pada korpus bahasa Indonesia. Shalihah dkk. (2023) juga membuktikan efektivitas N-Gram pada perbaikan ejaan kata kunci pencarian, sedangkan Halim dkk. (2025) membandingkan Damerau-Levenshtein Distance dan struktur data Trie untuk deteksi kesalahan ketik secara cepat. Ringkasan kelima belas penelitian terkait tersebut disajikan pada Tabel 2.1.
+Karya Tulis Ilmiah dan Standar Tata Tulis (KTIS)
+Karya Tulis Ilmiah dan Skripsi (KTIS) Fakultas Teknik Universitas Sam Ratulangi menetapkan aturan format baku untuk menjamin keseragaman dokumen tugas akhir. Aturan tersebut meliputi penggunaan kertas ukuran A4, batas tepi kiri 4 cm serta batas tepi atas, kanan, dan bawah sebesar 3 cm pada bagian isi, huruf Times New Roman berukuran 12 pt dengan spasi 1,5, pencetakan miring (italic) pada kata asing, penomoran halaman Romawi kecil pada bagian awal serta angka Arab mulai dari halaman 1 pada Bab I, serta peletakan caption tabel di atas tabel dan caption gambar di bawah gambar.
+Office Open XML (OOXML) merupakan standar terbuka internasional yang didefinisikan oleh ECMA-376 dan ISO/IEC 29500 untuk berkas dokumen perkantoran modern seperti .docx (Ecma International, 2021). Secara internal, berkas .docx berupa arsip ZIP berbasis Open Packaging Conventions (OPC) yang memuat berkas word/document.xml untuk isi paragraf dan struktur halaman, word/styles.xml untuk definisi gaya, serta direktori word/media/ untuk menyimpan aset gambar. Manipulasi langsung terhadap struktur XML tersebut memungkinkan pemindahan konten naskah ke dalam master template KTIS tanpa merusak konfigurasi halaman asli.
+TF-IDF dan Klasifikasi Support Vector Machine (SVM)
+Term Frequency-Inverse Document Frequency (TF-IDF) adalah metode pembobotan teks yang mengukur tingkat kepentingan sebuah kata dalam suatu blok teks relatif terhadap keseluruhan koleksi dokumen (Wahyudi dkk., 2024). Vektor fitur TF-IDF dapat digabungkan dengan ciri struktural XML paragraf (seperti panjang karakter, rasio huruf kapital, dan atribut cetak tebal) lalu diproses oleh algoritma Support Vector Machine (SVM). Algoritma SVM bekerja mencari bidang pemisah (hyperplane) optimal dengan margin terbesar antar kelas sehingga andal dalam mengklasifikasikan blok naskah menjadi judul bab, sub-bab, paragraf isi, caption, maupun daftar pustaka (Hidayat dkk., 2024; Nabil dkk., 2026).
+Damerau-Levenshtein Distance dan Model N-Gram
+Damerau-Levenshtein Distance menghitung jumlah operasi penyuntingan minimum yang dibutuhkan untuk mengubah suatu kata salah menjadi kata baku di dalam kamus, mencakup empat operasi yaitu penyisipan (insertion), penghapusan (deletion), penggantian (substitution), dan penukaran dua huruf berdekatan (transposition) (Damerau, 1964; Santoso dkk., 2019). Untuk memilih kandidat perbaikan terbaik sesuai konteks kalimat serta mendeteksi kesalahan kata nyata (real-word error), sistem menggunakan model bahasa statistik N-Gram yang menghitung peluang kemunculan kata berdasarkan kata di sekitarnya pada korpus teks ilmiah bahasa Indonesia (Fahma dkk., 2018; Kusuma & Ratnasari, 2023).
+Metode Prototipe (Prototyping Model) adalah pendekatan rekayasa perangkat lunak secara iteratif dengan membangun model kerja awal sistem terlebih dahulu agar dapat dievaluasi langsung bersama pengguna dan pembimbing. Metode ini relevan bagi sistem pemformatan dokumen KTIS karena ketepatan tata letak .docx serta variasi struktur naskah mentah mahasiswa memerlukan penyempurnaan bertahap berdasarkan hasil uji coba nyata pada pengolah kata.
+Penelitian dan perancangan sistem dilaksanakan di lingkungan Program Studi S1 Teknik Informatika, Fakultas Teknik, Universitas Sam Ratulangi Manado pada rentang waktu .
+Perangkat keras yang digunakan dalam pengembangan dan pelatihan model lokal ditunjukkan pada Tabel 3.1, sedangkan perangkat lunak serta pustaka pendukung yang digunakan tercantum pada Tabel 3.2. Bahan penelitian meliputi master template resmi KTIS Fakultas Teknik Universitas Sam Ratulangi (KTIS_MSW_A4.docx), sampel dokumen tugas akhir mahasiswa sebagai korpus dan dataset pelatihan klasifikasi struktur, serta daftar kata baku dan tidak baku KBBI.
+Tabel 3.1. Spesifikasi perangkat keras yang digunakan dalam penelitian
+Tabel 3.2. Spesifikasi perangkat lunak dan pustaka pengembangan sistem
+Pengembangan sistem mengikuti siklus iteratif metode Prototipe yang terdiri atas lima tahapan utama sebagaimana diilustrasikan pada Gambar 3.1. Tahapan dimulai dari identifikasi kebutuhan aturan KTIS, perancangan cepat arsitektur dan model lokal, pembangunan prototipe, serta evaluasi menyeluruh. Apabila hasil evaluasi belum memenuhi standar tata letak KTIS atau target akurasi model, sistem memasuki tahap penyempurnaan prototipe dan diuji kembali secara iteratif.
+Gambar 3.1. Diagram alur metode Prototipe pada pengembangan sistem
+Arsitektur pemrosesan sistem mengintegrasikan layanan autentikasi multiperan, ekstraksi OOXML lokal, dua modul kecerdasan buatan lokal tanpa API eksternal, review interaktif pengguna, dan injeksi ke dalam master template KTIS sebagaimana ditunjukkan pada Gambar 3.2. Pada tahap awal, mahasiswa mengunggah berkas .docx mentah, lalu ekstraktor OOXML membaca node paragraf (<w:p>), properti tata letak fisik (<w:b>, <w:jc>, <w:sz>), serta berkas media gambar pada direktori word/media/.
+Gambar 3.2. Diagram alur arsitektur pemrosesan format KTIS dan koreksi ejaan berbasis Machine Learning lokal dan OOXML
+Metode Klasifikasi Struktur Dokumen (TF-IDF dan SVM)
+Setiap blok paragraf hasil ekstraksi menjalani tahap pra-pemrosesan teks (case folding, pembersihan karakter non-alfanumerik, dan tokenisasi) sebelum dibobotkan menggunakan metode TF-IDF. Nilai bobot kata t pada blok paragraf d dalam koleksi sebanyak N blok dokumen dihitung melalui Persamaan (3.1) (Wahyudi dkk., 2024):
+di mana ft,d merupakan frekuensi kemunculan kata t pada blok d, N adalah jumlah total blok dalam dataset, dan dft adalah jumlah blok yang mengandung kata t. Vektor TF-IDF tersebut digabungkan dengan fitur XML paragraf (jumlah kata, rasio huruf kapital, status cetak tebal, dan perataan tengah) membentuk vektor fitur gabungan x. Selanjutnya, algoritma Support Vector Machine (SVM) menentukan kelas struktur blok (Judul Bab, Sub-bab, Sub-sub-bab, Paragraf Isi, Caption, atau Daftar Pustaka) berdasarkan nilai fungsi keputusan hyperplane maksimum sesuai Persamaan (3.2) (Hidayat dkk., 2024; Nabil dkk., 2026):
+Metode Koreksi Ejaan dan Standardisasi Kata
+Tahap koreksi ejaan memeriksa setiap token kata terhadap kamus kata baku KBBI dan daftar pemetaan kata tidak baku. Apabila kata tidak ditemukan dalam kamus (non-word error), sistem menghitung jarak sunting minimum terhadap kandidat kata di kamus menggunakan algoritma Damerau-Levenshtein Distance pada Persamaan (3.3), yang mendukung penghapusan, penyisipan, penggantian, serta penukaran dua huruf berdekatan (Damerau, 1964; Santoso dkk., 2019):
+dengan biaya substitusi c = 0 jika ai = bj dan c = 1 jika ai ≠ bj, serta operasi transposisi berlaku apabila i, j > 1, ai = bj−1, dan ai−1 = bj. Untuk mengurutkan kandidat terbaik sekaligus mendeteksi kesalahan kata yang kebetulan baku (real-word error), probabilitas konteks antarkata dihitung menggunakan model bahasa Bigram N-Gram dengan Laplace smoothing pada Persamaan (3.4) (Fahma dkk., 2018; Kusuma & Ratnasari, 2023):
+di mana C(wi−1, wi) adalah frekuensi kemunculan pasangan kata berurutan pada korpus skripsi berbahasa Indonesia dan V adalah jumlah kosakata unik korpus. Selain itu, kata yang cocok dengan kamus istilah asing ditandai agar diberi atribut cetak miring (<w:i/>) saat tahap injeksi OOXML, sedangkan kesalahan pemisahan kata depan (seperti 'di' dengan imbuhan pasif) diperbaiki melalui aturan morfosintaksis.
+Metode Pemetaan dan Injeksi Struktur OOXML
+Setelah pengguna menyetujui hasil deteksi struktur dan saran perbaikan ejaan pada layar review, modul injeksi OOXML menyalin berkas master template KTIS ke memori, menyuntikkan paragraf beserta gambar dari naskah masukan, serta menerapkan style resmi sesuai ketentuan pada Tabel 3.3.
+Tabel 3.3. Pemetaan hasil klasifikasi ke aturan OOXML template KTIS
+Evaluasi dilakukan melalui pengujian fungsional Black-Box, evaluasi kinerja klasifikasi struktur dan koreksi ejaan berdasarkan Confusion Matrix (True Positive, True Negative, False Positive, dan False Negative) menggunakan Persamaan (3.5), validasi struktur OOXML pada Microsoft Word, serta pengukuran kelayakan pengguna menggunakan System Usability Scale (SUS) oleh Brooke (1996) pada Persamaan (3.6):
+Aplikasi web dirancang dengan pemisahan hak akses antara pengguna Mahasiswa dan Admin. Pengguna Mahasiswa dapat masuk ke sistem untuk mengunggah berkas .docx mentah, meninjau hasil klasifikasi struktur dan saran koreksi ejaan secara interaktif, serta mengunduh dokumen hasil pemformatan. Sementara itu, pengguna Admin mengelola master template KTIS resmi dan kamus kata baku. Tampilan antarmuka utama sistem ditunjukkan pada Gambar 4.1.
+Gambar 4.1. Antarmuka unggah dokumen dan review interaktif sistem
+Implementasi Modul Ekstraksi dan Injeksi OOXML
+Pemrosesan berkas .docx diimplementasikan menggunakan pustaka JSZip dan @xmldom/xmldom untuk membaca struktur internal word/document.xml tanpa ketergantungan pada aplikasi pengolah kata eksternal. Potongan Kode Program 4.1 memperlihatkan fungsi ekstraksi blok paragraf beserta ciri tata letak XML (bold dan alignment), sedangkan Potongan Kode Program 4.2 memperlihatkan fungsi penyisipan atribut cetak miring (<w:i/>) untuk istilah asing pada node run (<w:r>) sebelum berkas dikemas ulang ke dalam master template.
+Potongan Kode Program 4.1. Fungsi ekstraksi blok paragraf dan ciri XML dari berkas .docx
+Potongan Kode Program 4.2. Fungsi penambahan node run dengan atribut cetak miring OOXML
+Layanan pemrosesan cerdas lokal dijalankan pada lingkungan Python menggunakan pustaka scikit-learn tanpa mengirimkan data naskah ke API eksternal. Modul klasifikasi struktur memproses gabungan vektor TF-IDF dan ciri XML menjadi prediksi kelas bagian KTIS, sedangkan modul koreksi ejaan memadukan kamus KBBI, perhitungan jarak sunting Damerau-Levenshtein, serta probabilitas Bigram N-Gram untuk menghasilkan daftar saran perbaikan kata yang ditampilkan pada antarmuka review.
+Pengujian fungsional dilakukan menggunakan metode Black-Box untuk memverifikasi kesesuaian seluruh alur fitur aplikasi, mulai dari autentikasi pengguna hingga pengunduhan dokumen hasil. Rincian skenario dan hasil pengujian fungsional disajikan pada Tabel 4.1.
+Tabel 4.1. Hasil pengujian fungsional (Black-Box) sistem
+Pengujian Kinerja Model Klasifikasi dan Koreksi Ejaan
+Pengujian kuantitatif terhadap model klasifikasi struktur dokumen (TF-IDF + SVM) dan modul koreksi ejaan (Damerau-Levenshtein + N-Gram) dievaluasi menggunakan metrik Accuracy, Precision, Recall, dan F1-Score. Ringkasan hasil pengukuran kinerja kedua modul ditampilkan pada Tabel 4.2.
+Tabel 4.2. Hasil evaluasi kinerja model Machine Learning dan NLP
+Validasi Tata Letak KTIS dan Evaluasi Pengguna
+Dokumen keluaran hasil injeksi OOXML diperiksa secara langsung pada Microsoft Word untuk memastikan kepatuhan terhadap parameter tata letak KTIS, sebagaimana tercantum pada Tabel 4.3. Evaluasi kelayakan pengguna turut diukur menggunakan kuesioner System Usability Scale (SUS).
+Tabel 4.3. Hasil validasi kesesuaian parameter tata letak KTIS
+Integrasi antara ekstraksi struktur OOXML langsung, pemrosesan Machine Learning lokal, dan antarmuka review interaktif (human-in-the-loop) memberikan kendali penuh terhadap konsistensi tata letak dokumen tanpa bergantung pada layanan API kecerdasan buatan pihak ketiga. Dengan memisahkan peran antara ekstraksi isi naskah mentah dan penyuntikan ke dalam master template KTIS, pengaturan halaman bawaan seperti section break, gaya Heading, dan penomoran halaman tetap terjaga secara presisi.
+Penerapan mekanisme verifikasi interaktif sebelum pembentukan berkas akhir juga berperan penting untuk mencegah perubahan keliru pada istilah khusus, singkatan teknis, atau nama diri. Di sisi lain, sistem memiliki keterbatasan yaitu membutuhkan berkas masukan .docx dengan pemisahan paragraf yang logis serta tidak melakukan perubahan substansi atau fakta kalimat demi menjaga keaslian karya ilmiah penulis.
+Berdasarkan perancangan dan implementasi sistem yang telah dilakukan, dapat disimpulkan bahwa:
+1. Aplikasi web generator format dokumen karya tulis ilmiah dengan hak akses multiperan (Mahasiswa dan Admin) berhasil dirancang untuk mengotomatisasi penataan berkas .docx mentah ke dalam standar KTIS.
+2. Kombinasi TF-IDF dan Support Vector Machine (SVM) bersama fitur XML mampu mengklasifikasikan bagian struktur dokumen secara lokal, sedangkan Damerau-Levenshtein Distance, kamus KBBI, dan N-Gram mampu mendeteksi typo, kata tidak baku, serta istilah asing tanpa API pihak ketiga.
+3. Mesin manipulasi langsung struktur OOXML menggunakan JSZip dan @xmldom/xmldom mampu menyuntikkan teks, atribut cetak miring, serta media gambar ke dalam master template KTIS dengan tetap menjaga konsistensi tata letak dan penomoran halaman.
+Berdasarkan evaluasi rancangan dan keterbatasan sistem, saran pengembangan lanjutan yang direkomendasikan adalah sebagai berikut:
+1. Memperluas variasi dataset korpus karya tulis ilmiah dari berbagai disiplin ilmu guna meningkatkan generalisasi model klasifikasi struktur dan N-Gram.
+2. Menambahkan dukungan pembacaan dan penataan otomatis referensi gaya sitasi maupun tabel kompleks yang memiliki penggabungan sel (merged cells).
+3. Mengembangkan fitur pengelolaan multi-template untuk mendukung standar tata tulis pada program studi maupun jurnal ilmiah yang berbeda.
+Mahasiswa sebagai individu yang berada dalam fase transisi menuju
+kedewasaan sering kali menghadapi tekanan sosial yang kompleks. Salah satu tekanan
+yang paling umum adalah kesulitan untuk menolak permintaan dari orang lain, baik
+itu teman, senior, maupun dosen. Kesulitan ini muncul karena adanya kekhawatiran
+akan dianggap egois, tidak loyal, atau tidak peduli terhadap lingkungan sekitar. Dalam
+literatur psikologi, perilaku ini dikenal sebagai people pleasing, yaitu kecenderungan
+individu untuk selalu mengutamakan kebutuhan orang lain di atas kebutuhan
+pribadinya demi mendapatkan validasi sosial atau menghindari konflik. People
+pleasing didorong oleh ketakutan akan penolakan (fear of rejection), kebutuhan akan
+persetujuan (need for approval), dan kecemasan terkait penerimaan sosial.
+Fenomena people pleasing telah menjadi perhatian serius di ranah akademik.
+Berdasarkan penelitian Tanghana dkk. (2025), ditemukan bahwa 81% mahasiswa
+memiliki kecenderungan perilaku people pleasing tingkat sedang hingga tinggi, yang
+ditandai dengan perasaan ambivalensi emosional atau merasa lega setelah menolong,
+namun di sisi lain merasa menyesal, terbebani, hingga marah pada diri sendiri. Kondisi
+ini jika dibiarkan akan berujung pada burnout atau kelelahan mental kronis yang
+menurunkan produktivitas mahasiswa (Maharani, 2025; Maslach et al., 2016).
+Maharani (2025) dalam penelitiannya tentang pengaruh perilaku people pleaser
+terhadap self-esteem mahasiswa S1 di Kota Makassar menemukan bahwa perilaku
+people pleasing memiliki pengaruh sebesar 13,4% terhadap penurunan harga diri
+mahasiswa. Penelitian tersebut juga mengidentifikasi bahwa mahasiswa dengan
+kecenderungan people pleasing tinggi cenderung mengalami kelelahan emosional,
+kecemasan, dan kesulitan dalam menetapkan batasan pribadi (personal boundaries).
+Hal ini diperkuat oleh Zalika & Nisa (2024) yang menemukan bahwa kurangnya self-
+boundaries merupakan faktor utama yang menyebabkan seseorang terus terjebak
+Ironisnya, banyak mahasiswa tidak menyadari bahwa perilaku tersebut
+merupakan bentuk masalah kesehatan mental karena sering dianggap sebagai sikap
+yang baik, peduli, atau loyal. Padahal, menurut Kusuma dkk. (2025), people pleasing
+yang berlebihan dapat menyebabkan kelelahan emosional, kehilangan jati diri, dan
+gangguan kesehatan mental seperti kecemasan dan depresi. Kondisi ini semakin
+diperparah oleh minimnya literasi kesehatan mental di kalangan mahasiswa, sehingga
+mereka tidak memiliki pemahaman yang cukup untuk mengenali dan mengatasi
+Media edukasi yang tersedia saat ini umumnya berupa artikel, seminar, atau
+konten media sosial yang bersifat satu arah (one-way communication). Media-media
+tersebut cenderung pasif dan kurang mampu memberikan pengalaman emosional yang
+mendalam kepada pengguna (Naratama dkk., 2023). Mahasiswa hanya menerima
+informasi tanpa benar-benar merasakan konsekuensi dari perilaku yang mereka
+pelajari. Akibatnya, pemahaman yang diperoleh bersifat teoretis dan sulit
+Berdasarkan pra-survei yang dilakukan peneliti terhadap 24 mahasiswa di
+Universitas Sam Ratulangi, ditemukan bahwa 91,6% responden menyatakan
+membutuhkan media simulasi interaktif untuk memahami dan melatih kemampuan
+menetapkan batasan diri (self-boundary). Hal ini mengindikasikan adanya
+kesenjangan antara kebutuhan mahasiswa akan media edukasi yang interaktif dengan
+Visual novel sebagai genre permainan video memiliki karakteristik unik yang
+menjadikannya media yang potensial untuk mengatasi permasalahan tersebut. Visual
+novel berfokus pada penyampaian cerita melalui teks, gambar, dan musik, dengan
+sistem branching choice (pilihan bercabang) yang memungkinkan pemain untuk
+terlibat langsung dalam alur cerita dan mengalami sendiri konsekuensi dari setiap
+keputusan yang diambil (Marudin dkk., 2024; Cavallaro, 2010). Naratama dkk. (2023)
+juga menegaskan bahwa visual novel efektif sebagai media pembelajaran karena
+sifatnya yang interaktif dan naratif, sehingga pesan yang disampaikan lebih mudah
+Lebih lanjut, visual novel memiliki keunggulan dalam membangun empati dan
+refleksi diri karena pemain ditempatkan pada posisi karakter utama dan harus
+menghadapi dilema yang sama seperti yang dialami oleh people pleaser di dunia nyata.
+Penelitian menunjukkan bahwa visual novel efektif sebagai media edukasi kesehatan
+mental dan merupakan alternatif efektif dibandingkan materi edukasi tradisional.
+Dengan demikian, pemain tidak hanya memahami konsep people pleasing secara
+teoretis, tetapi juga merasakan tekanan psikologis yang menyertainya.
+Untuk meningkatkan efektivitas simulasi, penelitian ini menerapkan mekanik
+Resisted User Interface sebagai bagian dari permainan. Mekanik ini memberikan
+hambatan visual atau tekanan pada elemen interaksi untuk menyimulasikan beban
+mental yang dirasakan seorang people pleaser saat mencoba berkata "tidak" (Sutopo
+& Pamungkas, 2022). Friction dalam antarmuka pengguna merujuk pada segala aspek
+interaksi yang memperlambat, memperumit, atau menciptakan resistensi dalam
+perjalanan pengguna menuju tujuan mereka. Dengan demikian, pengalaman bermain
+menjadi lebih dekat dengan realitas psikologis yang ingin disimulasikan.
+Berdasarkan uraian di atas, penelitian ini bertujuan untuk mengembangkan
+game visual novel sebagai media simulasi tekanan psikologis people pleasing pada
+mahasiswa. Game ini diharapkan dapat menjadi sarana refleksi mandiri bagi
+mahasiswa untuk mengenali dan memahami dampak perilaku people pleasing, serta
+melatih kemampuan menetapkan batasan diri melalui pengalaman interaktif yang
+Berdasarkan latar belakang yang telah diuraikan, rumusan masalah dalam
+1. Bagaimana mengembangkan game visual novel sebagai media simulasi
+3. Bagaimana efektivitas game visual novel sebagai media simulasi dalam
+Agar penelitian ini lebih terarah dan tidak melebar, maka diberikan batasan
+2. Metodologi pengembangan sistem menggunakan Multimedia Development
+3. Mekanik Resisted User Interface diterapkan pada elemen pilihan jawaban
+4. Subjek penelitian difokuskan pada mahasiswa aktif di lingkungan
+5. Game dikembangkan untuk platform PC (Windows) dengan resolusi layar
+6. Penelitian tidak melibatkan diagnosis klinis dan tidak menggantikan
+1. Merancang dan membangun game visual novel edukasi sebagai media
+konsekuensi perilaku people pleasing melalui sistem keputusan, indikator
+3. Mengevaluasi kelayakan game sebagai media edukasi melalui pengujian
+Meningkatkan kesadaran diri (self-awareness) dan pemahaman mahasiswa
+terhadap dampak perilaku people pleasing, melalui metode simulasi
+Menyediakan alat bantu edukasi mandiri yang inovatif dan efektif bagi
+Menjadi dasar bagi penelitian selanjutnya dalam mengembangkan dan
+Penelitian ini menganalisis dampak negatif perilaku people pleasing terhadap
+harga diri mahasiswa S1 di Kota Makassar. Hasilnya menunjukkan pengaruh
+sebesar 13,4% terhadap penurunan self-esteem. Keterkaitannya adalah
+kesamaan tema sentral, yaitu dampak psikososial people pleasing pada
+mahasiswa. Perbedaannya, penelitian ini memberikan gambaran teoretis,
+sementara penelitian ini memberikan solusi praktis berupa media simulasi.
+menggunakan Ren'Py. Persamaannya adalah penggunaan engine Ren'Py dan
+bahasa pemrograman Python sebagai basis pengembangan. Perbedaannya
+terletak pada topik edukasi yang diangkat serta mekanik Resisted UI yang
+Penelitian ini membahas efektivitas visual novel dalam mengubah perilaku
+pengguna melalui media naratif. Keterkaitannya adalah penggunaan genre
+visual novel untuk menyampaikan pesan edukasi perilaku. Perbedaannya,
+penelitian Naratama menyasar siswa SMA dengan fokus etika digital,
+sedangkan penelitian ini menyasar mahasiswa dengan fokus kesehatan mental.
+Penelitian ini mengeksplorasi teknik kognitif untuk mengubah pola pikir
+mahasiswa. Keterkaitannya adalah pencarian strategi intervensi untuk
+mengurangi perilaku people pleasing. Perbedaannya, penelitian Kusuma
+menggunakan studi pustaka, sedangkan penelitian ini mengimplementasikan
+strategi tersebut ke dalam interaksi digital berbasis pilihan jawaban.
+Penelitian ini berfokus pada pentingnya batasan diri (self-boundaries) dalam
+mencegah perilaku people pleasing. Keterkaitannya adalah variabel self-
+Penelitian ini membahas bagaimana friction (hambatan) yang disengaja dalam
+interaksi game dapat menciptakan pengalaman emosional yang lebih dalam
+bagi pemain. Hasilnya menunjukkan bahwa friction yang ditempatkan pada
+momen-momen kritis justru meningkatkan keterlibatan emosional dan reflektif
+pengguna. Penelitian ini menjadi rujukan utama konsep Resisted User
+Interface yang diterapkan dalam game “Iya.”, di mana hambatan berupa pop-
+up konfirmasi sengaja dimunculkan untuk menyimulasikan dilema psikologis
+Penelitian ini menguji hubungan antara gaya kelekatan (attachment style)
+dengan perilaku menyenangkan orang lain secara berlebihan pada mahasiswa
+di Kota Kupang. Hasilnya menunjukkan bahwa 81% mahasiswa memiliki
+kecenderungan people pleasing tingkat sedang hingga tinggi. Keterkaitan
+dengan penelitian ini adalah penggunaan subjek mahasiswa dan data statistik
+yang memvalidasi urgensi permasalahan. Perbedaannya, penelitian Tanghana
+berfokus pada analisis psikologis murni, sedangkan penelitian ini berlanjut
+People pleasing adalah kecenderungan kronis seseorang untuk selalu
+mengutamakan kebutuhan orang lain di atas kebutuhan pribadinya guna menghindari
+konflik atau mendapatkan validasi sosial. Pada level yang lebih dalam, people pleasing
+Secara akademis, people pleasing didefinisikan sebagai kecenderungan untuk
+memprioritaskan kebutuhan dan tujuan orang lain di atas kebutuhan dan tujuan sendiri,
+yang disertai dengan berbagai konsekuensi psikologis bagi individu yang
+mengalaminya. Perilaku ini didorong oleh ketakutan akan penolakan (fear of
+rejection), kebutuhan akan persetujuan (need for approval), dan kecemasan terkait
+Berdasarkan penelitian Tanghana dkk. (2025), mahasiswa yang terindikasi
+people pleaser sering mengalami ambivalensi emosional, yaitu perasaan lega setelah
+menurut orang lain namun diikuti dengan rasa menyesal dan marah pada diri sendiri.
+Kondisi ini diperburuk oleh tekanan akademik dan tuntutan sosial yang tinggi di
+Kusuma dkk. (2025) mengidentifikasi beberapa ciri-ciri utama people pleasing,
+Zalika & Nisa (2024), dijelaskan bahwa penetapan self boundaries (batasan
+diri) merupakan kunci dalam mencegah perilaku people pleasing, karena dengan
+batasan yang jelas, individu dapat melindungi kesejahteraan mentalnya dan menjalin
+Dalam konteks game ini, karakter utama dirancang untuk merepresentasikan
+seorang mahasiswa dengan kecenderungan people pleasing tingkat sedang. Setiap
+pilihan yang diambil pemain akan memengaruhi tiga variabel psikologis: Tekanan
+Mental, Energi, dan Nilai Diri, yang secara kolektif menggambarkan dinamika internal
+Burnout adalah kondisi kelelahan secara emosional, fisik, dan mental yang
+disebabkan oleh stres yang berkepanjangan dan tidak terkelola (Maslach et al., 2016;
+Schaufeli & Buunk, 2003). Dalam konteks mahasiswa, burnout sering terjadi akibat
+tekanan akademik dan beban sosial yang tidak seimbang (Maharani, 2025).
+Maslach et al. (2016) mengidentifikasi tiga dimensi utama burnout:
+1. Emotional Exhaustion: Kelelahan emosional, perasaan terkuras dan habis.
+2. Depersonalization: Sikap sinis dan menjauh dari pekerjaan atau orang lain.
+3. Reduced Personal Accomplishment: Perasaan tidak kompeten dan tidak
+Dalam konteks people pleasing, dimensi emotional exhaustion menjadi yang
+paling dominan karena individu terus-menerus mengorbankan energi emosionalnya
+Berdasarkan data pra-survei yang dilakukan peneliti, 45,8% mahasiswa
+mengaku pernah merasa "kosong" atau kehilangan motivasi setelah memaksakan diri
+memenuhi ekspektasi lingkungan. Dalam game "Iya.", burnout direpresentasikan
+1. Sistem Tekanan Mental yang meningkat setiap kali pemain menerima
+2. Efek visual progresif (overlay merah, teks intrusive, getaran layar) yang
+3. Adegan breakdown di perpustakaan ketika burnout counter mencapai 2 atau
+4. Mini-game panic attack yang mensimulasikan episode kecemasan akut.
+Self-esteem adalah evaluasi subjektif individu terhadap nilai atau keberhargaan
+dirinya sendiri (Rosenberg, 1965; Coopersmith, 1967). Perilaku people pleasing
+memiliki korelasi negatif yang kuat dengan self-esteem mahasiswa. Menurut Maharani
+(2025), semakin tinggi kecenderungan seseorang untuk menyenangkan orang lain
+secara berlebihan, maka akan semakin rendah tingkat harga diri yang dimilikinya
+Dalam game ini, variabel Nilai Diri berfungsi sebagai representasi selfesteem.
+Nilai ini akan menurun ketika pemain mengecewakan orang lain (terutama saat
+menolak permintaan) dan akan meningkat ketika pemain berhasil mempertahankan
+Assertiveness atau perilaku asertif adalah kemampuan untuk menyampaikan
+pendapat, perasaan, dan kebutuhan dengan tegas, jujur, dan langsung, namun tetap
+menghormati hak-hak orang lain (Rathus, 1973; Alberti & Emmons, 2017). Perilaku
+asertif berada di antara perilaku pasif (tidak mampu mengatakan tidak) dan agresif
+Zalika & Nisa (2024) menekankan bahwa latihan asertif dan penetapan batasan
+diri (self-boundaries) merupakan strategi efektif untuk mengurangi perilaku people
+pleasing. Dalam game ini, Skill Asertif menjadi mekanik utama yang menentukan
+kemampuan karakter untuk menolak permintaan dan mencapai True Ending.
+Visual novel adalah genre permainan video yang berfokus pada penyampaian
+cerita melalui teks, gambar statis (sprite dan latar), serta musik latar yang mendukung
+Menurut Marudin dkk. (2024), keunggulan utama dari visual novel adalah
+kemampuannya sebagai media pembelajaran interaktif yang memungkinkan pengguna
+untuk terlibat langsung dalam alur cerita melalui pengambilan keputusan (branching
+narrative). Naratama dkk. (2023) juga menegaskan bahwa game visual novel dapat
+menjadi media edukasi yang efektif karena sifatnya yang naratif dan interaktif,
+sehingga pesan yang disampaikan lebih mudah dipahami dan diingat oleh pemain.
+Penelitian menunjukkan bahwa visual novel efektif sebagai media edukasi
+kesehatan mental, dengan temuan bahwa game visual novel merupakan alternatif
+efektif dibandingkan materi edukasi tradisional untuk edukasi gangguan kecemasan.
+Karakteristik-karakteristik inilah yang menjadikan visual novel sebagai media yang
+sangat tepat untuk mensimulasikan dilema psikologis people pleasing.
+Ren'Py adalah game engine berbasis bahasa pemrograman Python yang
+dirancang khusus untuk membuat game visual novel (Ren'Py Development Team,
+2024). Engine ini menyediakan lingkungan pengembangan yang fleksibel melalui
+Screen Language yang memungkinkan pengembang memodifikasi antarmuka secara
+Kelebihan yang dimanfaatkan dalam pengembangan game ini antara lain:
+1. Dukungan penuh terhadap logika Python untuk mengelola variabel psikologis
+2. Sistem persistent data untuk menyimpan pencapaian (achievement) meskipun
+3. Kemampuan memutar audio (musik dan efek suara) dengan kontrol volume
+4. Transformasi dan animasi untuk efek visual seperti glitch, getaran layar, dan
+5. Sistem QTE (Quick Time Event) melalui screen timer dan variabel.
+Resisted User Interface (juga dikenal sebagai Friction UI) adalah konsep dalam
+Interaksi Manusia dan Komputer (IMK) yang secara sengaja menambahkan hambatan
+atau friction pada elemen antarmuka (Sutopo & Pamungkas, 2022). Jika antarmuka
+konvensional bertujuan untuk mempermudah navigasi pengguna (Norman, 2013),
+Resisted UI justru memberikan beban visual atau fisik untuk menyimulasikan tekanan
+Friction dalam pengalaman pengguna merujuk pada segala aspek antarmuka
+atau interaksi yang memperlambat, memperumit, atau menciptakan resistensi dalam
+perjalanan pengguna menuju tujuan mereka. Friction dapat bermanifestasi dalam
+berbagai bentuk, termasuk interaction friction yaitu semua aspek antarmuka pengguna
+Dalam penelitian ini, Resisted UI diimplementasikan sebagai bagian dari
+Setelah pemain memilih suatu opsi, sistem menampilkan pop-up konfirmasi
+yang mempertanyakan kembali keputusan tersebut dengan kalimat yang
+Saat panic attack, pemain harus mengklik tombol "TARIK NAPAS" sebanyak
+8 kali dalam batas waktu 5 detik. Mekanisme ini merepresentasikan upaya fisik
+Intensitas efek visual ditingkatkan secara bertahap sesuai dengan tingkat
+tekanan mental pemain: overlay merah tipis pada stres ≥60%, overlay merah
+tebal dan teks intrusive pada stres ≥80%, serta overlay merah pekat dan getaran
+Notifikasi muncul sebagai pop-up di tengah layar yang memblokir akses ke
+antarmuka lain (modal). Pemain harus menutupnya sebelum melanjutkan,
+Skill Asertif adalah representasi numerik dari kemampuan karakter untuk
+berkata "tidak" secara tegas namun tetap hormat. Skill ini meningkat melalui
+User Experience Questionnaire (UEQ) adalah instrumen standar yang
+dikembangkan untuk mengukur pengalaman pengguna (user experience) secara
+komprehensif terhadap suatu produk interaktif, mencakup baik aspek kegunaan
+(pragmatic quality) maupun aspek pengalaman emosional dan kesenangan (hedonic
+quality) (Laugwitz, Held, & Schrepp, 2008). Berbeda dengan instrumen usability
+konvensional seperti System Usability Scale (SUS) yang berfokus pada efisiensi dan
+kemudahan penggunaan semata, UEQ dirancang untuk menangkap pengalaman yang
+lebih menyeluruh, termasuk sejauh mana suatu produk terasa menarik, merangsang,
+dan inovatif bagi penggunanya. Karakteristik ini menjadikan UEQ instrumen yang
+relevan untuk mengevaluasi produk multimedia interaktif seperti game, yang
+tujuannya tidak semata efisiensi tugas, melainkan juga kualitas pengalaman dan
+UEQ terdiri dari 26 item pernyataan berpasangan (semantic differential) yang
+Kesan keseluruhan pengguna terhadap produk—apakah produk disukai atau
+tidak disukai secara umum. Dimensi ini bersifat murni valensi (perasaan suka/tidak
+Sejauh mana produk mudah dipahami dan dipelajari penggunaannya tanpa
+Sejauh mana pengguna dapat menyelesaikan tugas atau berinteraksi dengan
+Sejauh mana pengguna merasa memiliki kendali atas interaksi dengan produk,
+Sejauh mana penggunaan produk terasa menarik dan memotivasi secara
+Sejauh mana produk dirasakan inovatif dan kreatif, serta mampu menarik
+Dimensi Perspicuity, Efficiency, dan Dependability tergolong sebagai
+pragmatic quality (berorientasi pada tugas), sedangkan Stimulation dan Novelty
+tergolong sebagai hedonic quality (berorientasi pada pengalaman), sementara
+Attractiveness merupakan dimensi valensi murni yang dipengaruhi oleh kedua kualitas
+Setiap item UEQ dinilai menggunakan skala semantic differential tujuh poin
+dengan rentang -3 (sangat negatif) hingga +3 (sangat positif), di mana responden
+memilih posisi di antara dua kata sifat yang berlawanan makna (misalnya
+"membosankan -- merangsang" atau "rumit -- sederhana"). Hasil pengukuran
+kemudian dapat dibandingkan dengan benchmark dataset UEQ yang berisi hasil
+evaluasi ratusan produk software lain, menghasilkan kategori interpretasi: Excellent,
+Good, Above Average, Below Average, atau Bad untuk setiap dimensi (Schrepp,
+Dalam penelitian ini, UEQ digunakan untuk mengevaluasi pengalaman
+pengguna terhadap game "Iya." secara menyeluruh, menggantikan pendekatan skala
+Likert konvensional yang hanya menilai aspek per fitur secara terpisah (visual, audio,
+narasi, mekanik). Pemilihan UEQ didasarkan pada karakteristik game ini yang tidak
+hanya menuntut kemudahan penggunaan (pragmatic quality), tetapi juga bertumpu
+pada kekuatan pengalaman emosional dan naratif (hedonic quality) sebagai media
+simulasi psikologis. Dimensi Stimulation dan Novelty menjadi sangat relevan untuk
+mengukur sejauh mana mekanik Resisted User Interface dan narasi people pleasing
+berhasil menciptakan keterlibatan emosional yang bermakna bagi pemain, sesuatu
+yang tidak dapat ditangkap oleh instrumen usability konvensional.
+Metodologi Multimedia Development Life Cycle (MDLC) yang dikemukakan
+oleh Luther (1994) dan diadaptasi oleh Binanto (2010) merupakan pendekatan
+Tahap ini menentukan tujuan, sasaran pengguna, dan spesifikasi umum produk
+multimedia. Dalam penelitian ini, tujuan ditetapkan sebagai menghasilkan
+game visual novel sebagai media simulasi tekanan psikologis people pleasing
+untuk mahasiswa aktif berusia 18-25 tahun dengan spesifikasi game PC
+(Windows), durasi 5-10 menit per playthrough, dan 3 multiple endings.
+Tahap ini mencakup perancangan narrative design, flowchart alur cerita,
+wireframe antarmuka, dan storyboard. Hasil perancangan meliputi struktur tiga
+babak (ACT I, II, III) dengan klimaks dan final, sistem branching choice
+dengan 3 kemungkinan akhir, perancangan mekanik Resisted UI pada elemen
+interaksi kritis, serta perancangan aset visual: latar, sprite, dan CG.
+diperlukan: 7 latar, 14 sprite karakter, 3 CG (cutscene), serta overlay efek; 4
+musik latar dan 8 efek suara; template GUI Dark Elegance yang dimodifikasi;
+Ren'Py. Semua aset diintegrasikan dan seluruh mekanisme game (sistem
+variabel, branching, Resisted UI, achievement, QTE, Jurnal Buku) ditulis
+Tahap ini melakukan pengujian fungsionalitas dan efektivitas game. Pengujian
+mencakup Alpha Testing yang dilakukan oleh peneliti sendiri untuk
+memastikan tidak ada error sintaks dan bug logika, serta Beta Testing yang
+akan dilakukan kepada responden mahasiswa untuk mengukur pemahaman
+Tahap akhir adalah pendistribusian produk. Game dikemas dalam format
+executable (.exe) untuk platform Windows dan akan diunggah ke platform
+Teknik pernapasan 4-7-8 dipopulerkan oleh Dr. Andrew Weil (2016) sebagai
+metode sederhana untuk mengurangi kecemasan, mengelola stres, dan membantu
+Dalam game ini, teknik 4-7-8 diintegrasikan ke dalam mini-game panic attack.
+Setelah pemain berhasil mengklik tombol sebanyak 8 kali, karakter utama dalam game
+akan melakukan latihan pernapasan dengan panduan teks. Hal ini bertujuan untuk
+mengedukasi pemain tentang teknik menenangkan diri yang dapat diterapkan dalam
+Penelitian dan uji coba aplikasi ini dilaksanakan di lingkungan Universitas Sam
+Instrumen ini digunakan untuk memvalidasi konten game dan kuesioner oleh
+b. Isi: Kesesuaian pertanyaan dan konten game dengan konsep people pleasing,
+d. Kelayakan: Apakah instrumen dan game layak digunakan sebagai media
+Kuesioner evaluasi digunakan untuk mengukur pengalaman, pemahaman, dan
+dampak game terhadap responden. Kuesioner terdiri dari empat bagian, ditambah
+a. Bagian A – Informasi Responden (5 pertanyaan): Nama (opsional), jenis
+b. Bagian B – Pengalaman People pleasing Sebelum Game (5 pertanyaan):
+Mengukur kecenderungan people pleasing responden sebelum bermain,
+menggunakan skala Likert 1–5 (STS = Sangat Tidak Setuju, SS = Sangat
+c. Bagian C — Pre-test Pemahaman Kognitif (5 soal pilihan ganda): Mengukur
+tingkat pengetahuan dasar responden secara objektif sebelum bermain game,
+mencakup definisi people pleasing, dimensi burnout, self-boundaries, sikap
+d. Bagian D — Post-test Pemahaman Kognitif (5 soal identik dengan Pre-test):
+Diisi kembali oleh responden yang sama setelah bermain game, untuk
+Bagian A-D disebarkan kepada 27 responden dalam satu sesi pengisian
+berkelanjutan. Terpisah dari itu, evaluasi user experience menggunakan User
+Experience Questionnaire (UEQ) (26 item, 6 dimensi, skala 1 s/d 7) disebarkan kepada
+Pra-survey dilakukan terhadap 24 mahasiswa, dengan 23 di antaranya berasal
+dari Universitas Sam Ratulangi (UNSRAT) dan 1 dari IAIN. Data demografi
+Mayoritas responden adalah mahasiswa angkatan 2022 (75%) dan berjenis kelamin
+laki-laki (62,5%). Data ini menunjukkan bahwa responden didominasi oleh
+mahasiswa yang berada di pertengahan masa studi, fase di mana tekanan akademik
+Data di atas menunjukkan bahwa lebih dari separuh responden (54,17%) merasa
+cemas atau bersalah saat harus menolak permintaan, dan persentase yang sama
+(54,17%) pernah merasa “kosong” atau kehilangan motivasi setelah terlalu banyak
+membantu orang lain. Gejala fisik juga muncul: 29,17% mengalami kelelahan luar
+biasa, 20,83% sakit kepala atau pusing, dan 16,67% gangguan tidur. Temuan ini
+mengonfirmasi bahwa people pleasing bukan sekadar kebiasaan sosial, melainkan
+Yang paling signifikan, 91,67% responden menyatakan membutuhkan media
+simulasi interaktif untuk belajar menetapkan batasan diri (self-boundary) dan
+mengenali risiko kelelahan mental. Angka ini menjadi landasan kuat bagi
+pengembangan game “Iya.” sebagai jawaban atas kebutuhan tersebut.
+Untuk memahami lebih dalam kecenderungan people pleasing responden,
+disajikan distribusi frekuensi dan rata-rata dari lima pertanyaan skala Likert (1–5).
+Data ini memberikan gambaran kuantitatif tentang pola pikir dan perilaku responden.
+1. Kesulitan Menolak (3,46). Responden cukup kesulitan menolak permintaan,
+dengan 7 orang memilih skala 5 (sangat sulit) dan 5 orang memilih skala 4.
+ketidakmampuan berkata “tidak” bukanlah kasus yang jarang, melainkan
+2. Rasa Bersalah Saat Menolak (3,67). Skor rata-rata tertinggi kedua ini
+mengindikasikan bahwa kecemasan dan rasa bersalah merupakan faktor
+emosional yang kuat. Tidak ada responden yang memilih skala 2, artinya
+hampir semua responden mengalami intensitas tertentu dari rasa bersalah ini.
+3. Menghindari Perdebatan (3,29). Responden cukup cenderung mengiyakan
+pendapat orang lain hanya demi harmoni sosial. Skor ini sedikit lebih rendah
+dari dua indikator sebelumnya, tetapi tetap berada di atas titik tengah (3,0).
+4. Ambivalensi Emosional (3,25). Rasa lega setelah menolong bercampur dengan
+penyesalan karena mengabaikan diri sendiri dialami oleh mayoritas responden.
+Sebanyak 8 orang memilih skala 4 dan 3 orang memilih skala 5. Hal ini
+5. Tekanan Ekspektasi (3,79). Skor tertinggi dari seluruh pertanyaan skala.
+Sebanyak 11 responden memilih skala 4 dan 5 responden memilih skala 5. Ini
+membuktikan bahwa tekanan dari ekspektasi orang lain merupakan beban
+Secara keseluruhan, pola jawaban menunjukkan bahwa responden memiliki
+kecenderungan people pleasing yang cukup tinggi, disertai dampak emosional berupa
+kecemasan, rasa bersalah, dan ambivalensi. Hal ini memperkuat urgensi
+pengembangan media yang dapat membantu mahasiswa mengenali dan mengelola
+Melengkapi uraian kuantitatif di atas, visualisasi data berikut disajikan untuk
+memberikan perspektif yang lebih menyeluruh terhadap hasil pra-survey. Ketiga
+diagram yang ditampilkan berfokus pada tiga isu sentral: dampak mental akibat terlalu
+banyak membantu, tingkat stres akibat ekspektasi sosial, dan kebutuhan mendesak
+akan media simulasi interaktif. Dengan visualisasi ini, diharapkan pembaca dapat
+menangkap urgensi permasalahan secara lebih gamblang dan meyakinkan.
+Diagram di atas menunjukkan bahwa 54,2% responden (13 dari 24) pernah
+merasa “kosong” atau kehilangan motivasi setelah terlalu banyak membantu orang
+lain. Kondisi ini bukan sekadar kelelahan biasa, melainkan merupakan gejala awal dari
+emotional exhaustion, yang oleh Maslach et al. (2016) diidentifikasi sebagai dimensi
+utama dari burnout. Temuan ini menjadi bukti konkret bahwa kebiasaan
+mengutamakan kepentingan orang lain secara berlebihan telah menguras sumber daya
+mental mahasiswa. Jika tidak diintervensi, kondisi ini berpotensi berkembang menjadi
+burnout yang lebih parah dan berdampak pada penurunan performa akademik.
+Diagram batang di atas menunjukkan bahwa 16 dari 24 responden (66,7%)
+berada pada skala 4 dan 5, menandakan bahwa mayoritas mahasiswa sering hingga
+sangat sering merasa tertekan oleh ekspektasi orang lain. Ini adalah bukti kuat bahwa
+tekanan sosial bukanlah isu pinggiran, melainkan bagian nyata dan dominan dari
+kehidupan mahasiswa. Ekspektasi dari teman, dosen, organisasi, dan keluarga
+menciptakan beban psikologis yang terus-menerus. Temuan ini juga menjelaskan
+mengapa people-pleasing bisa bertahan: mahasiswa merasa tidak punya pilihan selain
+Diagram ini memberikan validasi eksternal terkuat bagi pengembangan game
+"Iya." Hampir seluruh responden, yaitu 91,7% (22 dari 24 mahasiswa), menyatakan
+membutuhkan media simulasi interaktif untuk belajar menetapkan batasan diri (self-
+boundary) dan mengenali risiko kelelahan mental. Angka ini sangat tinggi dan secara
+statistik signifikan. Ini menandakan bahwa mahasiswa tidak hanya menyadari
+kelemahan mereka dalam menjaga batasan pribadi, tetapi juga secara aktif
+menginginkan solusi yang inovatif, interaktif, dan aman untuk melatih kemampuan
+asertif mereka. Game "Iya." hadir sebagai jawaban langsung atas kebutuhan mendesak
+1. Mahasiswa mengalami kecenderungan people pleasing yang nyata, ditandai
+dengan kesulitan menolak, rasa bersalah, dan ambivalensi emosional.
+2. Kecenderungan ini telah berdampak pada kesehatan mental (kehilangan
+motivasi, stres karena ekspektasi) dan fisik (kelelahan, sakit kepala, gangguan
+3. Terdapat kebutuhan yang sangat tinggi (91,67%) akan media simulasi interaktif
+Temuan-temuan ini menjadi justifikasi yang kokoh bagi pengembangan game
+“Iya.” serta menjadi tolok ukur awal yang akan dibandingkan dengan hasil evaluasi
+Metodologi yang digunakan adalah Multimedia Development Life Cycle
+(MDLC)). Metode ini terdiri dari enam tahap: Concept, Design, Material Collecting,
+Assembly, Testing, dan Distribution. Pendekatan MDLC dipilih karena cocok untuk
+pengembangan produk multimedia interaktif dengan komponen visual, audio, dan
+naratif yang kompleks, serta memungkinkan iterasi di setiap tahapnya.
+Tahap konsep merupakan fondasi awal yang menentukan arah dan tujuan
+pengembangan. Berdasarkan hasil pra-survei terhadap 24 mahasiswa dan studi
+literatur dari enam penelitian terkait, ditetapkan spesifikasi produk sebagai berikut:
+1. Tujuan: Membuat game visual novel sebagai media simulasi tekanan
+psikologis people pleasing yang edukatif, interaktif, dan reflektif.
+2. Target Pengguna: Mahasiswa yangm emiliki kecenderungan people pleasing
+6. Ending: 3 multiple endings (Worst, Bad, True) yang bergantung pada pilihan
+7. Fitur Unggulan: Sistem konfirmasi dua tahap (Resisted UI), QTE panic attack,
+efek visual progresif, jurnal refleksi interaktif, dan sistem pencapaian
+Tahap perancangan menghasilkan cetak biru permainan yang mencakup
+flowchart alur cerita, flowchart mekanik khusus, storyboard, wireframe, dan desain
+sistem variabel. Semua diagram ini menjadi acuan utama dalam implementasi.
+Flowchart alur utama (Gambar 3.2) menggambarkan perjalanan pemain dari
+awal hingga ketiga ending. Setiap percabangan dilengkapi dengan perubahan
+variabel psikologis yang terjadi secara real-time. Diagram ini menunjukkan
+bahwa keputusan akhir untuk menolak atau menerima jabatan Ketua Pelaksana
+tidak dibatasi oleh nilai Skill Asertif minimum, pemain selalu dapat memilih
+“Tolak” dan meraih True Ending. Keputusan menerima akan selalu mengarah
+1. Act I (Malam di Kos): Notifikasi dari Kevin membuka dilema pertama.
+Menerima meningkatkan stres dan mengurangi energi, menolak meningkatkan
+2. Act II (Pagi di Kampus): Kunjungan ke rumah sakit memunculkan pilihan
+3. Act III (Tekanan Berdatangan): Permintaan Siska dan kemungkinan adegan
+perpustakaan (jika Mental ≥ 60 atau Burnout ≥ 2) memperdalam tekanan.
+4. Klimaks: QTE Panic Attack dipicu jika Mental ≥ 70 atau Burnout ≥ 3.
+Keberhasilan membawa teknik 4-7-8, kegagalan langsung menuju Worst
+5. Final Act: Tawaran jabatan Ketua Pelaksana. Pemain tinggal memilih: Tolak
+Flowchart pada Gambar 3.3 memetakan mekanisme Resisted User Interface
+yang diterapkan pada setiap pilihan besar. Setelah pemain memilih, sistem
+dikonfirmasi, variabel psikologis diperbarui, lalu sistem mengecek apakah
+Diagram pada Gambar 3.4 menunjukkan hubungan antara pilihan pemain,
+permintaan secara terus-menerus akan meningkatkan Mental Stress dan
+secara konsisten akan meningkatkan Skill Asertif dan Nilai Diri, membuat
+Irham lebih siap menghadapi babak final. Meskipun demikian, keputusan
+akhir tetap sepenuhnya berada di tangan pemain, tidak dikunci oleh skor
+Tahap ini meliputi pengumpulan dan pembuatan seluruh bahan (aset) yang
+diperlukan. Proses dilakukan dengan pendekatan campuran: pembuatan mandiri,
+bantuan AI Generatif, dan pengunduhan aset pihak ketiga berlisensi bebas. Seluruh
+sumber dan lisensi telah diverifikasi untuk menjamin transparansi dan kepatuhan
+Seluruh sprite karakter dalam game "Iya." dibuat sendiri oleh peneliti
+menggunakan AI Generatif dan disunting menggunakan Adobe Photoshop.
+Total terdapat 36 sprite yang mencakup 7 karakter dengan berbagai ekspresi.
+Setiap karakter dirancang dengan ciri khas visual yang konsisten: Irham
+memiliki dua varian pakaian (rumahan untuk adegan di kos, dan kemeja untuk
+adegan di kampus/rumah sakit/rapat), Kevin dengan gaya rambut curtain,
+Siska dengan rambut blonde pendek, Kakak dengan rambut gelap dan ekspresi
+Implementasi kode Ren'Py meliputi: 5 karakter (17 sprite), 7 variabel inti + 25
+pendukung, 18 screen, mekanik Resisted UI, QTE, achievement, jurnal, efek visual.
+Potongan kode di atas menunjukkan implementasi mekanik Resisted User
+Interface. Setelah pemain memilih opsi “Terima Tugas Kevin” pada menu pertama
+(menu pilihan_kevin), sistem tidak langsung mengeksekusi keputusan tersebut,
+melainkan menampilkan menu kedua (menu konfirmasi_kevin_terima) berupa pop-
+up konfirmasi. Pop-up ini menampilkan kalimat yang menimbulkan keraguan
+(“Kamu sudah kelelahan… Tetap mau bantu Kevin?”) dan memberikan kesempatan
+kepada pemain untuk membatalkan atau melanjutkan pilihannya. Mekanisme ini
+menciptakan friction (gesekan) pada interaksi, menyimulasikan ambivalensi
+emosional yang dialami seorang people pleaser saat harus mengambil keputusan
+antara keinginan menolak dan ketakutan mengecewakan. Dua label lompatan
+(terima_kevin_aksi dan tolak_kevin_aksi) menunjukkan bahwa konsekuensi akhir
+Potongan kode di atas menunjukkan implementasi Quick Time Event (QTE) Panic
+Attack. Timer berulang (timer 0.1 repeat True) mengurangi waktu_tersisa setiap 0,1
+detik selama klik_napas masih di bawah 8 dan waktu belum habis. Jika pemain
+berhasil mencapai 8 klik (klik_napas >= 8), timer mengembalikan Return(True) yang
+menandakan keberhasilan. Sebaliknya, jika waktu habis sebelum mencapai 8 klik,
+timer mengembalikan Return(False). Perbaikan kritis terletak pada kondisi
+false=If(klik_napas < 8, ...), yang memastikan timer hanya mengembalikan False jika
+benar-benar gagal—bukan saat pemain sudah berhasil namun waktu masih tersisa.
+Setelah QTE selesai, notifikasi visual besar (“Kamu berhasil menenangkan diri!”)
+muncul di tengah layar selama 2,5 detik (pause 2.5) sebelum menghilang dengan
+efek dissolve. Jeda ini memberikan waktu bagi pemain untuk memproses hasil QTE
+sebelum transisi ke adegan berikutnya, meningkatkan kualitas pengalaman pengguna
+Tahap pengujian merupakan fase krusial untuk menentukan apakah prototipe
+game telah memenuhi standar kelayakan dan kualitas sebelum didistribusikan.
+Berdasarkan kerangka metode MDLC, tahap pengujian ini dibagi menjadi dua bagian
+a. Alpha Testing: Pengujian fungsionalitas ini dilakukan secara mandiri oleh
+pengembang untuk memverifikasi struktur kode, logika perancangan, dan
+fungsionalitas sistem pada engine Ren'Py. Fokus utama pada tahap ini adalah
+mendeteksi dan memperbaiki error sintaks, kesalahan alur branching, serta
+bug logika pada skrip. Jika ditemukan kendala atau kegagalan sistem seperti
+ketidaksesuaian logika timer pada mini-game prototipe akan dikembalikan ke
+fase Assembly untuk direvisi hingga stabil dan bebas dari bug kritis.
+b. Beta Testing: Pengujian eksternal yang melibatkan responden mahasiswa
+untuk mengevaluasi kualitas sistem menggunakan UEQ serta mengukur
+peningkatan pemahaman kognitif melalui pre-test dan post-test pilihan ganda.
+c. Validasi Ahli: Dilakukan melalui konsultasi dengan dosen psikologi yang
+berkompeten di bidang kesehatan mental. Validator memeriksa kesesuaian
+konten narasi dengan konsep people pleasing, akurasi representasi gejala
+Game dikemas menjadi file executable (.exe) untuk platform Windows menggunakan fitur Build Distributions bawaan Ren'Py. File distribusi kemudian diunggah ke platform itch.io (https://iyamm.itch.io/iya) agar dapat diakses oleh publik, khususnya mahasiswa yang menjadi target pengguna. Halaman itch.io dilengkapi dengan deskripsi singkat, petunjuk instalasi, peringatan konten sensitif (adegan serangan panik), dan kredit aset lengkap untuk memenuhi kewajiban lisensi dari Noraneko Games dan Drechenaux.
+Game visual novel “Iya.” dikembangkan menggunakan engine Ren’Py 8.5.0
+belakang polos gelap dengan efek cinematic pan memberikan kesan kontemplatif yang
+sesuai dengan tema psikologis game. Pada layar ini, pemain dapat memilih untuk
+memulai game, melihat informasi tentang game, melihat daftar achievement, atau
+Pada layar ini, pemain disambut dengan empat tombol navigasi utama:
+2. TENTANG GAME – Menampilkan informasi tentang latar belakang, sinopsis,
+3. PENCAPAIAN – Membuka daftar achievement yang telah dan belum diraih.
+Setiap tombol dirancang dengan latar semi-transparan yang berubah warna saat
+disorot (hover), memberikan umpan balik visual yang intuitif. Penempatan tombol di
+sisi kiri layar memberi ruang bagi pemain untuk tetap melihat latar yang bergerak,
+a. Tekanan Mental (0–100%): Menunjukkan tingkat stres dan kecemasan
+karakter, merepresentasikan akumulasi stres (Maslach et al., 2016). Warna
+merepresentasikan ego depletion (Baumeister et al., 1998). Warna hijau, posisi
+c. Nilai Diri (0–100%): Menunjukkan harga diri dan kepercayaan diri,
+merepresentasikan self-esteem (Rosenberg, 1965). Warna merah muda, posisi
+Ketiga status bar berubah secara real-time sesuai dengan pilihan pemain,
+kecenderungan people pleasing. Cerita dibagi ke dalam tiga babak (Act):
+a. Act I (Malam – Kamar Kos): Irham mendapat chat dari Kevin yang meminta
+bantuan desain presentasi. Jika menerima, ia begadang hingga dini hari. Jika
+menolak, ia mendapat achievement “Berani Berkata Tidak” dan merasa lega.
+b. Act II (Pagi – Kampus & Rumah Sakit): Irham menjenguk Kevin di rumah sakit.
+Di sana, Kevin kembali meminta bantuan tambahan berupa laporan. Pilihan
+c. Act III (Siang – Koridor Kampus & Perpustakaan): Kak Siska meminta Irham
+membantu acara himpunan. Jika tekanan mental Irham sudah mencapai ≥60%
+atau burnout counter ≥2, ia akan mampir ke perpustakaan untuk menenangkan
+diri. Namun, di tempat sunyi itulah ia justru mengalami emotional breakdown—
+menangis sendirian di antara rak buku karena beban yang menumpuk. Adegan
+ini menjadi titik balik emosional sebelum ia pulang ke kos dan bertemu
+Setelah interaksi dengan Siska, Irham pulang ke kamar kos sore dan berbicara
+dengan kakaknya. Dialog ini bervariasi tergantung kondisi mental Irham: jika ia baru
+saja menangis di perpustakaan, kakaknya akan menyadari mata merahnya dan
+Menerima bantuan tambahan Kevin +15 Tekanan Mental, -15 Energi, +1
+Menolak bantuan tambahan Kevin -5 Tekanan Mental, +5 Nilai Diri, +1
+yang berbeda terhadap empat variabel psikologis utama. Besaran perubahan nilai ini
+tidak ditentukan secara acak, melainkan dirancang berdasarkan tingkat beban dan
+Menerima permintaan Kevin memberikan konsekuensi +15 Tekanan Mental
+dan -20 Energi. Angka ini cukup besar karena permintaan datang pada malam hari
+(pukul 23.00), saat Irham seharusnya beristirahat setelah menyelesaikan tugas
+akhirnya sendiri. Kehilangan waktu istirahat berdampak signifikan terhadap energi.
+Sebaliknya, menolak permintaan Kevin hanya memberikan -5 Tekanan Mental dan
++5 Energi—perubahan yang lebih kecil—karena meskipun Irham lega, perasaan
+bersalah karena menolak teman tetap ada. Namun, penolakan ini memberikan +2
+Skill Asertif, yang merupakan penghargaan tertinggi karena ini adalah pertama
+2. Menerima vs. Menolak Bantuan Tambahan Kevin (Adegan Rumah Sakit)
+Saat Irham menjenguk Kevin di rumah sakit, pemain kembali dihadapkan
+pada pilihan. Menerima bantuan tambahan menambah +15 Tekanan Mental dan +1
+Burnout. Nilai burnout mulai muncul di sini karena ini adalah lapisan kedua dari
+beban yang sama—Irham sudah membantu Kevin sebelumnya, dan kini diminta lagi.
+Ini menyimulasikan bagaimana people pleaser sering kali "dimanfaatkan" lebih
+lanjut setelah mereka menunjukkan kesediaan. Menolak di tahap ini memberikan +5
+Nilai Diri, karena Irham belajar menghargai dirinya sendiri di tengah situasi yang
+Permintaan Siska memiliki konsekuensi terbesar: +20 Tekanan Mental dan +1
+Burnout jika diterima. Ini karena permintaan dari Siska bersifat lebih besar
+(membantu acara himpunan) dan datang di siang hari saat Irham sudah beraktivitas
+sejak pagi. Jika pemain sebelumnya sudah menerima permintaan Kevin, maka ini
+adalah beban ketiga yang menumpuk. Menolak permintaan Siska memberikan +10
+Nilai Diri dan +2 Skill Asertif—penghargaan yang signifikan karena menolak senior
+atau teman organisasi lebih sulit secara sosial daripada menolak teman dekat.
+Adegan perpustakaan tidak muncul dari pilihan langsung, melainkan sebagai
+konsekuensi akumulatif dari pilihan-pilihan sebelumnya. Jika Tekanan Mental
+mencapai ≥60% atau Burnout Counter ≥2, Irham akan pergi ke perpustakaan mencari
+ketenangan. Alih-alih membaik, ia justru mengalami emotional breakdown yang
+menambah +10 Tekanan Mental. Ini menyimulasikan bagaimana people pleaser
+sering kali baru merasakan dampak terberat justru saat sendirian, setelah semua
+interaksi sosial selesai. Adegan ini juga berfungsi sebagai peringatan bagi pemain
+bahwa terlalu banyak menerima permintaan akan membawa konsekuensi emosional
+Jurnal Refleksi dapat diakses kapan saja melalui tombol di pojok kanan bawah
+layar. Jurnal ini dirancang seperti buku terbuka dengan dua halaman:
+a. Halaman kiri: Berisi tips hari ini, kutipan inspiratif, dan sumber referensi untuk
+b. Halaman kanan: Berisi Skill Asertif (level dan progres), latihan asertif
+(maksimal 2 kali), dan afirmasi diri untuk melatih kemampuan menolak dan
+Saat tekanan mental mencapai ≥70%, pemain dihadapkan pada mini-game yang
+mensimulasikan serangan panik. Pemain harus mengklik tombol “TARIK NAPAS”
+Setelah QTE selesai, muncul notifikasi visual besar selama 2,5 detik:
+b. Gagal: “Kamu gagal bernapas... Irham pingsan!” – Pemain langsung
+Game “Iya.” memiliki tiga kemungkinan akhir yang merepresentasikan
+Terjadi jika pemain gagal dalam QTE panic attack atau menerima ≥5
+permintaan. Irham kolaps dan harus dirawat di rumah sakit. Tidak ada sprite
+karakter yang ditampilkan karena Irham sudah tidak sadarkan diri. Pesan
+edukasi: “Tidak memiliki batasan akan menghancurkan diri sendiri.”
+Terjadi jika pemain menerima posisi Ketua Pelaksana Dies Natalis, terlepas
+dari seberapa tinggi Skill Asertif yang dimiliki. Irham sukses secara akademis
+namun hampa secara emosional. Pesan edukasi: “Tersenyum di luar tidak
+Terjadi jika pemain menolak posisi Ketua Pelaksana Dies Natalis. Tidak ada
+batasan skor Skill Asertif minimum. Irham belajar menghargai diri sendiri dan
+menetapkan batasan yang sehat. Pesan edukasi: “Batasan sehat adalah bentuk
+True Ending tidak lagi dikunci oleh angka Skill Asertif. Hal ini mencerminkan
+filosofi bahwa perubahan sejati bukanlah tentang seberapa banyak pengetahuan atau
+latihan yang dimiliki, melainkan tentang keberanian menerapkan pengetahuan itu di
+saat-saat paling sulit. Seorang people pleaser bisa saja memahami pentingnya batasan
+diri, tetapi jika ia tetap memilih “iya” ketika tekanan terbesar datang, ia belum benar-
+Setiap ending dilengkapi dengan pesan edukasi yang muncul setelah permainan
+selesai. Pesan disesuaikan dengan ending yang dicapai, memberikan pemahaman
+praktis tentang pentingnya kesehatan mental, batasan diri, dan perilaku asertif. Setelah
+layar hasil akhir, pemain akan dibawa ke halaman kredit yang mencantumkan seluruh
+sumber aset (sprite, background, audio) sebagai bentuk transparansi dan penghargaan
+Game “Iya.” telah dikonsultasikan dengan dosen psikologi yang berkompeten
+di bidang kesehatan mental. Validasi dilakukan secara deskriptif melalui diskusi dan
+Validator menyatakan bahwa game ini telah memenuhi standar konten
+Game “Iya.” mengintegrasikan tiga elemen utama: narasi yang relevan dengan
+pengalaman mahasiswa, mekanik interaktif yang membuat pemain merasakan
+konsekuensi dari setiap keputusan, dan edukasi terintegrasi melalui Jurnal Refleksi
+serta pesan di setiap ending. Pendekatan ini sejalan dengan teori experiential learning
+(Kolb, 1984) yang menekankan pentingnya pengalaman langsung dalam proses
+pembelajaran. Berdasarkan data pra-survey, 91,67% mahasiswa membutuhkan media
+simulasi interaktif, dan game ini menjawab kebutuhan tersebut melalui pengalaman
+bermain yang reflektif. Penelitian sebelumnya juga menunjukkan bahwa visual novel
+efektif sebagai media edukasi kesehatan mental dan merupakan alternatif efektif
+Resisted UI yang diimplementasikan melalui sistem konfirmasi dua tahap
+berhasil menambahkan friction pada interaksi. Pemain tidak bisa langsung
+mengeksekusi pilihan tanpa menghadapi keraguan terlebih dahulu. Mekanisme ini
+menyimulasikan ambivalensi emosional yang dialami people pleaser saat hendak
+menolak permintaan—antara keinginan untuk menjaga diri dan ketakutan
+mengecewakan orang lain (Tanghana dkk., 2025). QTE panic attack menambahkan
+dimensi urgensi yang memperkuat imersi, sekaligus mengedukasi pemain tentang
+teknik pernapasan 4-7-8 (Weil, 2016) sebagai strategi coping yang dapat diterapkan
+Skill Asertif merupakan akumulasi pembelajaran karakter sepanjang
+permainan. Namun, dalam desain game ini, Skill Asertif tidak menjadi penentu
+otomatis keberhasilan ending. True Ending dapat dicapai oleh pemain yang memilih
+“Tolak Posisi” di babak final, tanpa syarat skor Skill Asertif minimum. Sebaliknya,
+memilih “Terima Posisi” – meskipun Skill Asertif sudah maksimal (5/5) – akan selalu
+Keputusan desain ini diambil dengan pertimbangan psikologis: dalam
+kehidupan nyata, seseorang dapat memiliki pengetahuan dan latihan yang cukup
+tentang perilaku asertif, namun tetap gagal menerapkannya karena tekanan situasional
+yang kuat. Game “Iya.” ingin menyampaikan bahwa mengetahui tidak sama dengan
+melakukan. Perubahan sejati membutuhkan tindakan nyata di saat kritis, bukan
+sekadar pemahaman teoretis. Dengan demikian, pemain yang berani menolak – walau
+skill rendah – layak mendapat True Ending sebagai apresiasi keberaniannya.
+Jurnal Refleksi menyediakan materi psikologis yang dapat diakses kapan saja.
+Latihan Asertif di dalam jurnal memberikan simulasi praktis menolak permintaan
+dengan cara yang tepat. Pesan edukasi di setiap ending memberikan kesimpulan yang
+mudah diingat. Teknik pernapasan 4-7-8 (Weil, 2016) diajarkan secara langsung
+melalui gameplay, bukan sekadar teks. Pendekatan ini sejalan dengan penelitian
+Kusuma dkk. (2025) tentang pentingnya pendekatan kognitif dalam mengatasi people
+pleasing, serta penelitian Zalika & Nisa (2024) yang menekankan pentingnya self-
+a. Platform: Game hanya tersedia untuk Windows, belum dapat diakses di
+b. Jumlah Responden Pra-Survey: Hanya 24 mahasiswa, sehingga belum
+c. Durasi Game: 5-10 menit, belum mencakup semua skenario people pleasing.
+d. Pengujian Efektivitas: Menggunakan metode eksperimental (pre-test/post-
+e. Evaluasi Jangka Panjang: Belum diketahui dampak jangka panjang game
+Data yang disajikan ini merupakan hasil pengumpulan sementara dari 21
+responden pertama. Proses pengisian kuesioner masih berlangsung dan jumlah
+responden akan terus bertambah. Oleh karena itu, nilai rata‑rata dan analisis yang
+disajikan dapat mengalami sedikit penyesuaian seiring bertambahnya data. Namun
+demikian, pola dan kecenderungan utama yang terlihat dari 21 responden ini sudah
+cukup kuat untuk dijadikan dasar pembahasan dan penarikan kesimpulan sementara.
+Data Bagian B menegaskan bahwa isu people pleasing bukanlah konsep
+abstrak bagi responden, melainkan pengalaman nyata yang mereka rasakan. Skor
+tertinggi ada pada kesulitan berkata "TIDAK" meski sedang sibuk (4,22), diikuti oleh
+kecenderungan menyetujui pendapat orang lain demi menghindari konflik dan
+kebutuhan validasi dari orang lain (masing-masing 3,96). Pola ini konsisten dengan
+definisi inti people pleasing (Bab II): dorongan kuat untuk menyenangkan orang lain
+meski mengorbankan kebutuhan sendiri, didorong oleh ketakutan akan penolakan
+Skor kelelahan emosional/burnout (3,07) relatif lebih rendah dibanding
+indikator lain, mengindikasikan bahwa meski responden secara konsisten kesulitan
+menolak dan butuh validasi, dampak burnout-nya belum tentu dirasakan separah itu
+oleh seluruh responden — terbuka kemungkinan variasi individual dalam seberapa
+jauh pola ini sudah berkembang menjadi kelelahan kronis. Temuan ini memperkuat
+urgensi game "Iya." sebagai media yang tidak hanya mengajarkan teori batasan diri,
+tetapi juga melatih keberanian untuk menolak secara langsung melalui simulasi,
+Dimensi Mean Std. Dev Kategori Benchmark Daya Tarik (Attractiveness) 1,98 0,63 Excellent Kejelasan (Perspicuity) 1,55 0,88 Above Average Efisiensi (Efficiency) 1,46 0,66 Above Average Ketepatan (Dependability) 1,46 0,61 Above Average Stimulasi (Stimulation) 1,76 0,72 Excellent
+Kebaruan (Novelty) 0,81 1,11 Above Average Tabel 4-10 menunjukkan skor rata-rata dan simpangan baku keenam dimensi
+UEQ. Dimensi Daya Tarik memperoleh skor tertinggi (M=1,98; SD=0,63), diikuti
+Stimulasi (M=1,76; SD=0,72), keduanya berada pada kategori Excellent —
+termasuk dalam 10% hasil terbaik pada dataset benchmark 21.175 responden dari
+468 studi produk perangkat lunak (Schrepp, Hinderks, & Thomaschewski, 2017).
+Dimensi Kejelasan, Efisiensi, Ketepatan, dan Kebaruan berada pada kategori Above
+Average. Kebaruan menjadi skor terendah (M=0,81; SD=1,11) dengan variasi
+jawaban responden yang paling besar, mengindikasikan penilaian yang beragam
+terhadap aspek orisinalitas game dibanding visual novel lain yang sudah dikenal
+Hedonis game. Kualitas Pragmatis (M=1,49), yang mencakup aspek Kejelasan,
+Efisiensi, dan Ketepatan, tercatat sedikit lebih tinggi dibanding Kualitas Hedonis
+(M=1,29) yang mencakup Stimulasi dan Kebaruan. Selisih yang tidak signifikan ini
+menunjukkan game "Iya." berhasil menyeimbangkan aspek kegunaan dan aspek
+pengalaman emosional, tanpa satu sisi yang jauh mendominasi sisi lainnya.
+rentang simpangan bakunya. Terlihat jelas bahwa batang Daya Tarik dan Stimulasi
+menonjol di atas dimensi lain, mengonfirmasi kekuatan game pada kesan umum dan
+keterlibatan emosional pemain. Batang Kebaruan yang lebih pendek dengan rentang
+error bar terlebar juga terlihat mencolok, menunjukkan penilaian responden pada
+resmi UEQ yang dibangun dari 21.175 responden pada 468 studi produk perangkat
+lunak (Schrepp et al., 2017). Titik skor Daya Tarik dan Stimulasi jatuh pada zona
+hijau tua (Excellent), termasuk dalam 10% hasil terbaik pada dataset pembanding.
+Empat dimensi lainnya—Kejelasan, Efisiensi, Ketepatan, dan Kebaruan—berada
+pada zona kuning (Above Average), menunjukkan penilaian di atas rata-rata produk
+Berdasarkan hasil pengujian kepada 31 responden, instrumen UEQ digunakan
+untuk mengevaluasi pengalaman pengguna secara komprehensif, mencakup kualitas
+pragmatis (kegunaan) dan kualitas hedonis (pengalaman emosional). Hasil
+pengolahan data menunjukkan bahwa game "Iya." mendapatkan evaluasi yang sangat
+1. Keberhasilan Aspek Emosional (Kualitas Hedonis yang Excellent)
+Kekuatan utama dari game "Iya." terletak pada kemampuannya mengaduk emosi
+pemain. Hal ini dibuktikan dengan skor pada dimensi Daya Tarik (Attractiveness)
+yang mencapai 1,98 dan dimensi Stimulasi (Stimulation) sebesar 1,76. Jika
+dibandingkan dengan benchmark dataset UEQ, kedua dimensi ini masuk ke dalam
+kategori tertinggi, yaitu Excellent (berada di top 10% produk terbaik).
+Tingginya skor stimulasi ini membuktikan bahwa mekanik Quick Time Event
+(QTE) saat panic attack dan dilema pilihan yang disajikan berhasil menciptakan
+rasa tegang serta keterlibatan emosional (imersi) yang kuat bagi pemain. Pemain
+tidak hanya membaca teks, tetapi merasa terstimulasi oleh beban mental yang
+(Perspicuity = 1,55), Efisiensi (Efficiency = 1,46), dan Ketepatan (Dependability
+= 1,46), game ini meraih kategori Above Average (Di atas rata-rata).
+Skor ini sangat menarik untuk dianalisis. Skor efisiensi yang tidak mencapai
+tingkat Excellent merupakan hasil dari desain yang disengaja (by design). Sesuai
+dengan implementasi mekanik Resisted User Interface pada game ini, sistem
+konfirmasi dua tahap sengaja memberikan hambatan (friction) untuk
+memperlambat pengguna dalam mengambil keputusan. Fakta bahwa skor kualitas
+pragmatis tetap berada di atas rata-rata (M=1,49) membuktikan bahwa friction
+yang ditambahkan berhasil menyimulasikan keraguan psikologis tanpa merusak
+Dimensi Kebaruan (Novelty) mendapatkan skor terendah yaitu 0,81 dengan
+simpangan baku yang cukup lebar (1,11), dan masuk dalam kategori Above
+Average. Skor ini logis mengingat genre Visual Novel dengan interaksi klik-teks
+bukanlah sebuah teknologi yang baru di kalangan mahasiswa. Namun,
+penggunaan genre ini khusus sebagai media simulasi tekanan psikologis (people
+pleasing) tetap memberikan nilai inovasi yang cukup segar bagi sebagian besar
+Secara keseluruhan, perbandingan antara Kualitas Pragmatis (1,49) dan Kualitas
+Hedonis (1,29) menunjukkan keseimbangan yang baik. Game "Iya." berhasil
+membuktikan bahwa sebuah media simulasi edukasi psikologi dapat dirancang
+dengan tingkat kegunaan sistem yang baik, sekaligus memberikan pengalaman
+mahasiswa tentang people pleasing secara lebih rigor dibanding pengukuran persepsi
+subjektif, penelitian ini menggunakan desain one-group pretest-posttest, di mana
+instrumen pemahaman (5 soal pilihan ganda mencakup definisi, dimensi burnout, self-
+boundaries, sikap asertif, dan dampak terhadap self-esteem) diisi oleh 27 responden
+yang sama sebelum dan sesudah memainkan game, dalam satu sesi pengisian
+Rata-rata skor pemahaman meningkat drastis dari 32,59% (pre-test) menjadi
+98,52% (post-test) — peningkatan sebesar 65,93 poin persentase. Sebanyak 25 dari 27
+responden (92,6%) mencapai skor sempurna (5/5) pada post-test, dibandingkan tidak
+visual: rata-rata nilai total pre-test hanya sebesar 32,6 dari skala 100, menunjukkan
+pemahaman awal peserta mengenai topik yang diujikan masih tergolong rendah.
+Setelah peserta memainkan game, rata-rata nilai total melonjak tajam menjadi 98,5
+dari skala 100 — hampir seluruh peserta berhasil menjawab pertanyaan dengan benar.
+Peningkatan pemahaman yang merata juga terlihat di setiap butir soal yang
+soal. Seluruh topik mengalami peningkatan signifikan, dengan peningkatan paling
+ekstrem terjadi pada Q2 (Emotional Exhaustion/Burnout), dari hanya 7,4% menjadi
+92,6% (lonjakan 85,2 poin) — sekaligus menjadi satu-satunya soal yang belum
+mencapai 100% pada post-test, mengindikasikan konsep dimensi burnout sedikit lebih
+abstrak dibanding topik lain bagi sebagian kecil responden. Sementara itu, Q4 (Sikap
+Asertif) memiliki pemahaman awal tertinggi (70,4%), kemungkinan karena istilah
+"asertif" sudah lebih familiar di kalangan mahasiswa dibanding istilah teknis seperti
+Secara keseluruhan, hasil ini membuktikan bahwa game "Iya." berhasil
+memberikan pemahaman yang menyeluruh kepada peserta mengenai people pleasing,
+batasan diri (self-boundaries), sikap asertif, serta dampaknya terhadap kesehatan
+mental — tidak hanya pada skor total, tetapi konsisten di seluruh topik yang diujikan.
+Uji normalitas Shapiro-Wilk terhadap selisih skor (post-pre) menunjukkan data
+tidak berdistribusi normal (W=0,852; p=0,0013; p<0,05), sehingga uji beda
+menggunakan Wilcoxon Signed-Rank Test (non-parametrik) sebagai uji utama,
+Kedua uji menunjukkan hasil yang konsisten: peningkatan skor pemahaman
+dari pre-test ke post-test adalah signifikan secara statistik (p<0,001), sehingga
+Besar efek (effect size) dihitung menggunakan Cohen's d untuk data
+berpasangan, diperoleh nilai d = 3,79 — jauh melampaui ambang batas kategori
+"besar" (d≥0,8) menurut konvensi Cohen (1988), mengindikasikan dampak yang
+sangat besar secara praktis, bukan hanya signifikan secara statistik.
+Rata-rata N-Gain Score sebesar 0,983, dan seluruh responden (100%) berada
+pada kategori Tinggi, menunjukkan bahwa hampir seluruh potensi peningkatan
+pemahaman yang mungkin dicapai berhasil direalisasikan setelah bermain game.
+Hasil pre-test dan post-test ini memberikan bukti kuantitatif yang kuat bahwa
+game "Iya." efektif meningkatkan pemahaman mahasiswa tentang people pleasing,
+dengan peningkatan yang signifikan secara statistik (p<0,001), effect size yang sangat
+besar (d=3,79), dan N-Gain kategori Tinggi pada seluruh responden. Temuan ini
+melengkapi hasil evaluasi UEQ dan profil pengalaman people pleasing responden
+sehingga penelitian ini didukung tiga lapis bukti empiris: pengalaman nyata responden
+terhadap isu yang diangkat, kualitas produk yang dihasilkan, dan pengukuran
+Karena post-test dilakukan segera setelah bermain game dalam satu sesi
+berkelanjutan, penelitian ini belum dapat memastikan retensi jangka panjang
+pemahaman tersebut, maupun mengesampingkan kemungkinan testing effect
+(peningkatan skor akibat pengulangan soal yang sama, terlepas dari intervensi game).
+Uji lanjutan dengan kelompok kontrol dan delayed post-test diperlukan untuk
+Berdasarkan hasil penelitian dan pembahasan, dapat disimpulkan bahwa:
+1. Game visual novel “Iya.” telah berhasil dikembangkan sebagai media simulasi
+tekanan psikologis people pleasing pada mahasiswa menggunakan metode
+Multimedia Development Life Cycle (MDLC). Game ini memiliki 3 ending
+(Worst, Bad, True), 8 achievement, dan sistem variabel psikologis terintegrasi
+2. Mekanik Resisted User Interface berhasil diimplementasikan melalui sistem
+ambivalensi emosional yang dialami people pleaser saat harus mengambil
+3. Quick Time Event (QTE) panic attack dengan notifikasi jeda 2,5 detik berhasil
+mensimulasikan serangan panik dan mengedukasi pemain tentang teknik
+pernapasan 4-7-8 (Weil, 2016) sebagai strategi coping yang dapat diterapkan
+4. Hasil uji pre-test dan post-test terhadap 27 responden membuktikan
+peningkatan pemahaman yang signifikan secara statistik (Wilcoxon Signed-
+Rank Test, p<0,001) dengan effect size sangat besar (Cohen's d=3,79) dan
+seluruh responden (100%) mencapai kategori N-Gain Tinggi, mengonfirmasi
+efektivitas game secara empiris dan objektif, bukan sekadar persepsi subjektif.
+5. Pra-survey menunjukkan 91,67% mahasiswa membutuhkan media simulasi
+interaktif, dan game ini menjawab kebutuhan tersebut melalui pengalaman
+6. Validasi ahli menyatakan game layak digunakan sebagai media edukasi
+kesehatan mental dengan beberapa catatan perbaikan yang telah diterapkan.
+Berdasarkan penelitian yang telah dilakukan, terdapat beberapa saran untuk
+1. Pengembangan Versi Mobile: Game dapat dikembangkan untuk platform
+2. Pengujian dengan Kelompok Kontrol dan Delayed Post-Test: Penelitian ini
+sudah membuktikan efektivitas melalui desain pre-test/post-test (Bab IV),
+namun penelitian selanjutnya perlu menambahkan kelompok kontrol dan
+pengukuran ulang beberapa minggu setelah bermain (delayed post-test), untuk
+memastikan peningkatan pemahaman bertahan dalam jangka panjang dan
+3. Penambahan Skenario: Menambahkan lebih banyak skenario dan karakter
+1. Integrasi Konseling Online: Menambahkan fitur yang menghubungkan pemain
+dengan layanan konseling profesional jika mereka menyadari memiliki
+2. Sistem Analitik: Menambahkan sistem yang melacak pola perilaku pemain
+3. Penelitian Longitudinal: Menguji efektivitas game dalam jangka panjang
+1. Ekspansi Responden: Melibatkan responden dari berbagai universitas untuk
+2. Pengembangan Konten Edukasi: Memperkaya Jurnal Refleksi dengan lebih
+3. Lokalisasi: Menerjemahkan game ke bahasa Inggris untuk jangkauan
